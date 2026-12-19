@@ -68,6 +68,15 @@
   .hero .lead{font-size:14px;color:var(--muted);line-height:1.8;margin:0 0 20px;max-width:430px}
   .cta-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
   .hero .primary{padding:14px 24px;font-size:16px;border-radius:14px}
+  .emergency-btn{
+    background:#d81e2c;color:#fff;border-radius:14px;padding:14px 20px;
+    font-size:15px;font-weight:800;letter-spacing:.2px;
+    box-shadow:0 0 0 1px rgba(216,30,44,.28),0 8px 24px rgba(216,30,44,.24);
+    animation:emPulse 2s ease-in-out infinite;
+  }
+  .emergency-btn:hover{filter:brightness(1.08)}
+  .emergency-btn:active{transform:translateY(1px)}
+  @keyframes emPulse{50%{box-shadow:0 0 0 1px rgba(216,30,44,.45),0 10px 30px rgba(216,30,44,.38)}}
   .link-btn{font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);padding:2px 0}
   .link-btn:hover{color:var(--text)}
   .active-bar{
@@ -174,6 +183,57 @@
   .hold-btn{position:relative;overflow:hidden;width:100%;min-height:46px;border-radius:12px;border:1px solid rgba(255,150,120,.5);background:rgba(255,120,90,.14);color:#ffd9cf;font-weight:600;font-size:13.5px;user-select:none;-webkit-user-select:none;touch-action:none;font-family:inherit}
   .hold-btn i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,120,90,.42);pointer-events:none}
   .hold-btn span{position:relative;z-index:1;pointer-events:none}
+
+  /* ── 紧急模式：红蓝警灯 + 高饱和爆闪 ── */
+  .beacon-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:none;z-index:0;background:#12040a}
+  .focus.emergency .beacon-layer{display:block}
+  .focus.emergency{background:#12040a}
+  .focus.emergency .focus-inner{position:relative;z-index:2}
+  .beam{
+    position:absolute;top:-35%;width:90vw;height:170vh;opacity:.9;
+    filter:blur(46px) saturate(1.9);mix-blend-mode:screen;will-change:transform,opacity;
+  }
+  .beam-red{
+    left:-32%;
+    background:radial-gradient(ellipse at 30% 50%,#ff0026 0%,rgba(255,0,38,.86) 22%,rgba(255,0,38,0) 64%);
+    animation:beamRed 1s ease-in-out infinite alternate;
+  }
+  .beam-blue{
+    right:-32%;
+    background:radial-gradient(ellipse at 70% 50%,#004cff 0%,rgba(0,76,255,.88) 22%,rgba(0,76,255,0) 64%);
+    animation:beamBlue 1s ease-in-out infinite alternate;
+  }
+  @keyframes beamRed{from{transform:translateX(-14%) rotate(-9deg);opacity:.5}to{transform:translateX(12%) rotate(9deg);opacity:1}}
+  @keyframes beamBlue{from{transform:translateX(14%) rotate(9deg);opacity:1}to{transform:translateX(-12%) rotate(-9deg);opacity:.5}}
+  .flash-layer{
+    position:absolute;inset:0;background:#fff;mix-blend-mode:screen;opacity:0;
+    animation:screenFlash .8s steps(1,end) infinite;
+  }
+  @keyframes screenFlash{
+    0%{opacity:0;background:#fff}
+    6%{opacity:.95;background:#ffffff}
+    13%{opacity:.22;background:#ffe1ec}
+    19%{opacity:.86;background:#e2f1ff}
+    27%{opacity:0;background:#fff}
+    100%{opacity:0;background:#fff}
+  }
+  .focus.emergency.dim .flash-layer{animation:none;opacity:0}
+  .focus.emergency.dim .beam{animation-duration:2.6s;filter:blur(56px) saturate(1.35);opacity:.7}
+  .focus.emergency .f-brand{color:#ffc7cc;text-shadow:0 0 12px rgba(255,40,70,.55)}
+  .focus.emergency .f-timer{
+    color:#fff;font-weight:800;
+    text-shadow:0 0 22px rgba(255,32,70,.95),0 0 56px rgba(40,90,255,.9),0 2px 0 rgba(0,0,0,.55);
+  }
+  .focus.emergency .f-ghost{border-color:rgba(255,180,190,.35);color:#ffd4d8}
+  .em-tools{display:none;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:-8px 0 18px}
+  .focus.emergency .em-tools{display:flex}
+  .em-warn{font-size:11px;color:#ffb3bb;letter-spacing:.3px;margin-right:2px}
+  .em-chip{
+    border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;
+    border-radius:99px;padding:6px 12px;font-size:11.5px;font-weight:600;font-family:inherit;
+  }
+  .em-chip.off{background:transparent;color:#c9a5aa;border-color:rgba(255,255,255,.18)}
+
   .done-view{text-align:center}
   .done-kicker{font-size:11px;letter-spacing:2.6px;color:#7fd6b0;text-transform:uppercase;font-weight:600;margin-bottom:13px}
   .done-title{font-size:clamp(30px,7.5vw,42px);line-height:1.2;letter-spacing:-1px;margin:0 0 12px;font-weight:750;color:#f3fbf7}
@@ -216,9 +276,11 @@
     <p class="lead">离开现在的场景，跟着呼吸撑过 15 分钟。冲动会升起来，也会自己退下去。有念头不算没守住。</p>
     <div class="cta-row">
       <button id="startBtn" class="primary">开始 15 分钟延迟</button>
+      <button id="emergencyBtn" class="emergency-btn" title="警报声 + 红蓝警灯 + 高饱和爆闪">紧急模式</button>
       <button id="start5Btn" class="link-btn">只要 5 分钟</button>
     </div>
     <p class="fine">关掉页面也没关系，计时会接着走；提前结束需要按住确认，不会一键取消。</p>
+    <p class="fine">紧急模式会开启警报声、红蓝警灯与高饱和爆闪，进入后可静音或减弱爆闪；对强光敏感请用普通延迟。</p>
     <div id="activeBar" class="active-bar hidden">
       <div><span class="dot"></span>延迟进行中<b id="activeLeft">15:00</b></div>
       <button id="resumeBtn" class="secondary sm">回到冷静模式</button>
@@ -329,10 +391,20 @@
 
 <!-- ── 冷静模式 ── -->
 <div id="focus" class="focus" role="dialog" aria-modal="true" aria-label="冷静模式">
+  <div class="beacon-layer" aria-hidden="true">
+    <i class="beam beam-red"></i>
+    <i class="beam beam-blue"></i>
+    <i class="flash-layer"></i>
+  </div>
   <div class="focus-inner">
     <div class="f-top">
-      <div class="f-brand">冷静模式 · <span id="fPlan">15 分钟</span></div>
+      <div class="f-brand"><span id="fMode">冷静模式</span> · <span id="fPlan">15 分钟</span></div>
       <button id="leaveBtn" class="f-leave">稍后再看（计时继续）</button>
+    </div>
+    <div class="em-tools" id="emTools">
+      <span class="em-warn">声光刺激</span>
+      <button id="muteAlarm" class="em-chip" type="button">警报：开</button>
+      <button id="dimFlash" class="em-chip" type="button">爆闪：强</button>
     </div>
 
     <div id="sessionView" class="f-main">
@@ -640,10 +712,14 @@
   var rafId = null;
   var wakeLock = null;
   var audioCtx = null;
+  var alarmMuted = false;
+  var dimFlashOn = false;
+  var sirenNodes = null;
+  var sirenInterval = null;
   var focusEl = $("focus"), sessionView = $("sessionView"), doneView = $("doneView");
 
   function persistTimer(){
-    if(active){ writeJSON(K_TIMER, { startAt: active.startAt, endAt: active.endAt, total: active.total }); }
+    if(active){ writeJSON(K_TIMER, { startAt: active.startAt, endAt: active.endAt, total: active.total, emergency: !!active.emergency }); }
     else { try{ localStorage.removeItem(K_TIMER); }catch(e){} }
   }
   function startBreath(){
@@ -690,6 +766,56 @@
         document.exitFullscreen().catch(function(){});
       }
     }catch(e){}
+  }
+  function startSiren(){
+    if(!active || !active.emergency || alarmMuted || sirenNodes) return;
+    try{
+      if(!audioCtx){
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if(!Ctx) return;
+        audioCtx = new Ctx();
+      }
+      if(audioCtx.state === "suspended"){ audioCtx.resume().catch(function(){}); }
+      var o = audioCtx.createOscillator();
+      var o2 = audioCtx.createOscillator();
+      var filt = audioCtx.createBiquadFilter();
+      var g = audioCtx.createGain();
+      o.type = "sawtooth"; o2.type = "triangle";
+      filt.type = "lowpass"; filt.frequency.value = 1700; filt.Q.value = 0.8;
+      g.gain.value = 0.0001;
+      o.connect(filt); o2.connect(filt); filt.connect(g); g.connect(audioCtx.destination);
+      o.start(); o2.start();
+      g.gain.exponentialRampToValueAtTime(0.055, audioCtx.currentTime + 0.08);
+      function sweep(){
+        if(!audioCtx) return;
+        var t = audioCtx.currentTime;
+        o.frequency.cancelScheduledValues(t); o2.frequency.cancelScheduledValues(t);
+        o.frequency.setValueAtTime(600, t);
+        o.frequency.linearRampToValueAtTime(1080, t + 0.4);
+        o.frequency.linearRampToValueAtTime(600, t + 0.8);
+        o2.frequency.setValueAtTime(300, t);
+        o2.frequency.linearRampToValueAtTime(540, t + 0.4);
+        o2.frequency.linearRampToValueAtTime(300, t + 0.8);
+      }
+      sweep();
+      sirenInterval = setInterval(sweep, 800);
+      sirenNodes = { o: o, o2: o2, g: g, filt: filt };
+    }catch(e){}
+  }
+  function stopSiren(){
+    if(sirenInterval){ clearInterval(sirenInterval); sirenInterval = null; }
+    if(sirenNodes){
+      var n = sirenNodes;
+      sirenNodes = null;
+      try{
+        var t = audioCtx.currentTime;
+        n.g.gain.cancelScheduledValues(t);
+        n.g.gain.setTargetAtTime(0.0001, t, 0.03);
+        setTimeout(function(){
+          try{ n.o.stop(); n.o2.stop(); n.o.disconnect(); n.o2.disconnect(); n.g.disconnect(); n.filt.disconnect(); }catch(e){}
+        }, 160);
+      }catch(e){}
+    }
   }
   function chime(){
     try{
@@ -741,28 +867,49 @@
     $("leaveBtn").classList.remove("hidden");
     $("abortOpen").classList.remove("hidden");
     $("abortZone").classList.add("hidden");
+    $("fMode").textContent = active.emergency ? "紧急模式" : "冷静模式";
     $("fPlan").textContent = Math.round(active.total / 60) + " 分钟";
+  }
+  function syncEmergencyUI(){
+    focusEl.classList.toggle("emergency", !!(active && active.emergency && focusEl.classList.contains("on")));
+    focusEl.classList.toggle("dim", dimFlashOn);
+    var muteBtn = $("muteAlarm");
+    if(muteBtn){
+      muteBtn.textContent = alarmMuted ? "警报：关" : "警报：开";
+      muteBtn.classList.toggle("off", alarmMuted);
+    }
+    var dimBtn = $("dimFlash");
+    if(dimBtn){
+      dimBtn.textContent = dimFlashOn ? "爆闪：弱" : "爆闪：强";
+      dimBtn.classList.toggle("off", dimFlashOn);
+    }
   }
   function openFocus(){
     if(!active) return;
     focusEl.classList.add("on");
     showSessionView();
+    syncEmergencyUI();
     updateTimerUI();
     startBreath();
     enterFull();
     acquireWake();
+    if(active.emergency && !alarmMuted) startSiren();
   }
   function closeFocus(){
     focusEl.classList.remove("on");
+    focusEl.classList.remove("emergency", "dim");
+    stopSiren();
     stopBreath();
     if(active) updateTimerUI();
     else document.title = "暂停助手";
     exitFull();
   }
-  function beginDelay(minutes){
+  function beginDelay(minutes, emergency){
     if(active){ return; }
+    alarmMuted = false;
+    dimFlashOn = false;
     var now = Date.now();
-    active = { startAt: now, endAt: now + minutes * 60 * 1000, total: minutes * 60 };
+    active = { startAt: now, endAt: now + minutes * 60 * 1000, total: minutes * 60, emergency: !!emergency };
     persistTimer();
     $("gentleNote").classList.add("hidden");
     $("abortZone").classList.add("hidden");
@@ -790,7 +937,9 @@
   function completeDelay(wasAway){
     if(!active) return;
     if(tickHandle){ clearInterval(tickHandle); tickHandle = null; }
+    stopSiren();
     stopBreath();
+    focusEl.classList.remove("emergency", "dim");
     var finishedAt = active.endAt;
     var total = active.total;
     var startAt = active.startAt;
@@ -880,8 +1029,24 @@
   $("abortHold").addEventListener("contextmenu", function(e){ e.preventDefault(); });
 
   /* events */
-  $("startBtn").addEventListener("click", function(){ beginDelay(15); });
-  $("start5Btn").addEventListener("click", function(){ beginDelay(5); });
+  $("startBtn").addEventListener("click", function(){ beginDelay(15, false); });
+  $("start5Btn").addEventListener("click", function(){ beginDelay(5, false); });
+  $("emergencyBtn").addEventListener("click", function(){ beginDelay(15, true); });
+  $("muteAlarm").addEventListener("click", function(){
+    alarmMuted = !alarmMuted;
+    if(alarmMuted){ stopSiren(); }
+    else if(active && active.emergency){ startSiren(); }
+    syncEmergencyUI();
+  });
+  $("dimFlash").addEventListener("click", function(){
+    dimFlashOn = !dimFlashOn;
+    focusEl.classList.toggle("dim", dimFlashOn);
+    syncEmergencyUI();
+  });
+  document.addEventListener("pointerdown", function(){
+    if(audioCtx && audioCtx.state === "suspended"){ audioCtx.resume().catch(function(){}); }
+    if(active && active.emergency && focusEl.classList.contains("on") && !alarmMuted && !sirenNodes){ startSiren(); }
+  }, true);
   $("resumeBtn").addEventListener("click", openFocus);
   $("leaveBtn").addEventListener("click", function(){
     closeFocus();
@@ -916,7 +1081,8 @@
       active = {
         startAt: saved.startAt || (saved.endAt - (saved.total || 900) * 1000),
         endAt: saved.endAt,
-        total: saved.total || 900
+        total: saved.total || 900,
+        emergency: !!saved.emergency
       };
       updateActiveBar();
       if(tickHandle){ clearInterval(tickHandle); }
@@ -926,7 +1092,8 @@
       active = {
         startAt: saved.startAt || (saved.endAt - (saved.total || 900) * 1000),
         endAt: saved.endAt,
-        total: saved.total || 900
+        total: saved.total || 900,
+        emergency: !!saved.emergency
       };
       completeDelay(true);
     }
