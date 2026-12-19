@@ -2,295 +2,396 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#f4f6f8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#f4f3ee" />
 <title>暂停助手</title>
 <style>
   :root{
-    --bg:#f4f6f8; --card:#fff; --text:#1f2937; --muted:#6b7280;
-    --main:#2563eb; --main-dark:#1d4ed8; --danger:#dc2626;
-    --ok:#059669; --line:#e5e7eb; --soft:#eff6ff; --chip:#f3f4f6;
-    --heat0:#eef1f5; --heat1:#c7dcfb; --heat2:#8ebbf6; --heat3:#4d94ee; --heat4:#1d4ed8;
+    --bg:#f4f3ee; --card:#fffdf9; --text:#1b201c; --muted:#6d756e;
+    --line:#e4e2d9; --soft:#eef2ec; --chip:#f0efe8;
+    --accent:#24594a; --accent-ink:#ffffff; --accent-soft:#e2efe8;
+    --danger:#a9503a; --ok:#2c6a52;
+    --heat0:#ebeae2; --heat1:#cfe3d8; --heat2:#9bc7b2; --heat3:#5fa287; --heat4:#2f6f59;
+    --shadow:0 2px 10px rgba(30,40,34,.04);
   }
   body.dark{
-    --bg:#0f1420; --card:#171e2b; --text:#e5e9f0; --muted:#94a3b8;
-    --main:#3b82f6; --main-dark:#60a5fa; --danger:#f87171;
-    --ok:#34d399; --line:#2a3446; --soft:#1b2537; --chip:#212b3b;
-    --heat0:#212b3b; --heat1:#1e3a5f; --heat2:#2b5fa8; --heat3:#4d94ee; --heat4:#93c5fd;
+    --bg:#0f1412; --card:#161d1a; --text:#e7ece8; --muted:#93a097;
+    --line:#28332d; --soft:#1b2621; --chip:#1e2924;
+    --accent:#5aa98c; --accent-ink:#08130f; --accent-soft:#1b3028;
+    --danger:#d48a6e; --ok:#6fc39f;
+    --heat0:#1e2924; --heat1:#1e3a30; --heat2:#2c5b49; --heat3:#3f876b; --heat4:#7fd6b0;
+    --shadow:0 2px 10px rgba(0,0,0,.25);
   }
   *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
   body{
-    margin:0; padding:16px 16px 40px; font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    margin:0; padding:20px 16px 48px;
+    font-family:system-ui,-apple-system,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
     background:var(--bg); color:var(--text); line-height:1.6;
     transition:background .25s,color .25s;
   }
-  .wrap{max-width:760px;margin:0 auto}
-  header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-  h1{font-size:22px;margin:8px 0 4px}
-  .sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+  .wrap{max-width:680px;margin:0 auto}
+  header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:22px;padding:0 2px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-mark{width:30px;height:30px;border-radius:9px;background:var(--accent);position:relative;flex-shrink:0}
+  .brand-mark:before,.brand-mark:after{content:"";position:absolute;top:50%;width:4px;height:12px;margin-top:-6px;border-radius:2px;background:var(--accent-ink)}
+  .brand-mark:before{left:9px}
+  .brand-mark:after{left:17px}
+  .brand b{font-size:17px;letter-spacing:-.2px}
+  .brand span{font-size:11px;color:var(--muted);letter-spacing:1.5px;display:block;line-height:1.2}
+  button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   .card{
-    background:var(--card); border:1px solid var(--line); border-radius:14px;
-    padding:16px; margin-bottom:14px; box-shadow:0 2px 8px rgba(0,0,0,.04);
+    background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:22px;margin-bottom:14px;box-shadow:var(--shadow);
   }
-  h2{font-size:17px;margin:0 0 10px}
-  button{
-    border:0;border-radius:10px;padding:11px 14px;font-size:15px;font-weight:600;
-    cursor:pointer;background:var(--main);color:#fff;font-family:inherit;
-  }
-  button:hover{filter:brightness(.94)}
-  button:disabled{opacity:.55;cursor:not-allowed}
-  button.secondary{background:var(--soft);color:var(--main-dark)}
-  button.ghost{background:var(--chip);color:var(--text)}
-  button.danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
-  button.sm{padding:7px 10px;font-size:13px;border-radius:8px}
-  button.save-btn{font-size:16px;padding:13px 22px;border-radius:12px}
-  .status{font-size:12px;color:var(--muted);min-height:18px;word-break:break-all}
+  h2{font-size:17px;letter-spacing:-.2px;margin:0}
+  .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .hint{font-size:11.5px;color:var(--muted)}
+  .eyebrow{font-size:10.5px;letter-spacing:2.6px;color:var(--muted);text-transform:uppercase;font-weight:600}
+  .ghost{background:var(--chip);color:var(--text);border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600}
+  .ghost:hover{background:var(--soft)}
+  .primary{background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:12px 18px;font-size:15px;font-weight:700;transition:transform .15s,filter .15s}
+  .primary:hover{filter:brightness(1.05)}
+  .primary:active{transform:translateY(1px)}
+  .secondary{background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:9px 14px;font-size:13px;font-weight:700}
+  .secondary:hover{filter:brightness(.98)}
+  .danger{background:transparent;color:var(--danger);border:1px solid var(--danger);border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600}
+  .sm{padding:7px 11px;font-size:12px;border-radius:9px}
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .timer{
-    font-size:46px;font-weight:800;text-align:center;letter-spacing:2px;
-    margin:12px 0 4px;color:var(--main-dark);font-variant-numeric:tabular-nums;
-  }
-  .bar{height:6px;border-radius:99px;background:var(--chip);overflow:hidden;margin-bottom:14px}
-  .bar>i{display:block;height:100%;width:0;background:var(--main);transition:width .9s linear}
-  .steps{
-    background:var(--soft);border-radius:12px;padding:12px 14px;margin:10px 0;
-  }
-  .steps ol{margin:0;padding-left:20px}
-  .steps li{margin:4px 0}
   .hidden{display:none !important}
-  .streak{font-size:30px;font-weight:800;color:var(--ok);font-variant-numeric:tabular-nums}
-  label{display:block;font-size:14px;font-weight:600;margin:8px 0 4px}
-  input,textarea,select{
-    width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;
-    font:inherit;background:var(--card);color:var(--text);
+  .fine{font-size:11.5px;color:var(--muted);line-height:1.7;margin:8px 0 0}
+  .center{text-align:center}
+
+  /* hero */
+  .hero{padding:26px 24px 22px;background:linear-gradient(180deg,var(--accent-soft) 0%,var(--card) 68%)}
+  .hero h1{font-size:clamp(28px,7vw,38px);line-height:1.24;letter-spacing:-1px;margin:14px 0 10px;font-weight:750}
+  .hero .lead{font-size:14px;color:var(--muted);line-height:1.8;margin:0 0 20px;max-width:430px}
+  .cta-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .hero .primary{padding:14px 24px;font-size:16px;border-radius:14px}
+  .link-btn{font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);padding:2px 0}
+  .link-btn:hover{color:var(--text)}
+  .active-bar{
+    margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:var(--accent-soft);border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:13px;
   }
-  textarea{min-height:64px;resize:vertical}
-  .record{border-top:1px solid var(--line);padding:10px 0;font-size:14px}
-  .record:first-child{border-top:0}
-  .record .meta{color:var(--muted);font-size:12px}
-  .record .del{float:right;font-size:12px;padding:4px 8px}
-  details summary{cursor:pointer;font-weight:700}
-  .muted{color:var(--muted);font-size:13px}
-  .ok-text{color:var(--ok);font-weight:700}
-  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:12px}
-  .stat{background:var(--soft);border-radius:10px;padding:10px 8px;text-align:center}
-  .stat b{display:block;font-size:22px;color:var(--main-dark);font-variant-numeric:tabular-nums}
-  .stat span{font-size:12px;color:var(--muted)}
-  .heat{display:grid;grid-template-rows:repeat(7,13px);grid-auto-flow:column;grid-auto-columns:13px;gap:3px;margin-top:12px;overflow-x:auto;padding-bottom:4px}
-  .heat i{display:block;width:13px;height:13px;border-radius:3px;background:var(--heat0)}
+  .active-bar .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:7px;animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .active-bar b{font-variant-numeric:tabular-nums;margin-left:6px;font-size:15px}
+  .gentle{margin:14px 0 0;font-size:12.5px;color:var(--muted);background:var(--soft);border-radius:10px;padding:10px 12px;line-height:1.7}
+
+  /* stats */
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .stat{background:var(--soft);border-radius:13px;padding:13px 8px;text-align:center}
+  .stat b{display:block;font-size:24px;line-height:1.2;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+  .stat span{font-size:11px;color:var(--muted)}
+  .heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,12px);grid-auto-columns:12px;gap:3px;margin-top:18px;overflow-x:auto;padding-bottom:4px}
+  .heat i{display:block;width:12px;height:12px;border-radius:3px;background:var(--heat0)}
   .heat i[data-lv="1"]{background:var(--heat1)}
   .heat i[data-lv="2"]{background:var(--heat2)}
   .heat i[data-lv="3"]{background:var(--heat3)}
   .heat i[data-lv="4"]{background:var(--heat4)}
-  .heat i.today{outline:2px solid var(--main);outline-offset:1px}
-  .legend{display:flex;gap:4px;align-items:center;font-size:11px;color:var(--muted);margin-top:6px}
-  .legend i{width:11px;height:11px;border-radius:2px;display:block}
-  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
-  .chips button{background:var(--chip);color:var(--muted);font-size:12px;padding:5px 9px;border-radius:99px;font-weight:500}
-  .chips button:hover{background:var(--soft);color:var(--main-dark)}
-  .breath-wrap{display:flex;justify-content:center;margin:6px 0 10px}
-  .breath-circle{
-    width:104px;height:104px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    background:var(--soft);border:2px solid var(--main);color:var(--main-dark);
-    font-weight:700;font-size:15px;will-change:transform;
+  .heat i.today{outline:1.5px solid var(--accent);outline-offset:1px}
+  .legend{display:flex;gap:4px;align-items:center;font-size:11px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+  .legend i{width:10px;height:10px;border-radius:2px;display:block}
+  .legend span{margin-left:6px}
+
+  /* records */
+  label{display:block;font-size:12.5px;font-weight:600;margin:12px 0 5px;color:var(--text)}
+  input[type=text],input:not([type]),input[type=password],textarea,select{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:11px;
+    font:inherit;font-size:14px;background:var(--bg);color:var(--text);outline:none;
   }
-  .overlay{
-    position:fixed;inset:0;background:var(--bg);z-index:50;display:none;
-    padding:24px 18px;overflow:auto;
-  }
-  .overlay.on{display:block}
-  .overlay h2{font-size:26px;text-align:center;margin-top:8px}
-  .overlay ol{font-size:19px;line-height:2;padding-left:22px}
-  .overlay .big{font-size:20px;padding:16px;width:100%;margin-top:14px}
-  .sync-box{display:grid;gap:8px}
-  .status{font-size:12px;color:var(--muted);min-height:18px;word-break:break-all}
-  .status.err{color:var(--danger)}
+  input:focus{border-color:var(--accent)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0 0}
+  .chips button{background:var(--chip);color:var(--muted);font-size:11.5px;padding:5px 9px;border-radius:99px;font-weight:500}
+  .chips button:hover{background:var(--accent-soft);color:var(--accent)}
+  .search-input{margin-top:18px}
+  .records{margin-top:8px}
+  .record{border-top:1px solid var(--line);padding:12px 0;font-size:13px;line-height:1.7;position:relative}
+  .record:first-child{border-top:0}
+  .record .meta{color:var(--muted);font-size:11px;margin-bottom:2px}
+  .record .del{position:absolute;right:0;top:10px;font-size:11px;padding:3px 8px;border-radius:7px}
+  .record .k{color:var(--muted)}
+  .empty-note{color:var(--muted);font-size:12.5px;padding:10px 0}
+  details summary{cursor:pointer;font-weight:700;font-size:13.5px;padding:2px 0}
+  details ol{margin:10px 0 0;padding-left:20px;font-size:13px;color:var(--muted);line-height:1.9}
+  .data-body{margin-top:14px}
+  .sub-sum{font-weight:600;font-size:12.5px;color:var(--muted);margin-top:12px}
+  .status{font-size:11.5px;color:var(--muted);word-break:break-all}
   .status.ok{color:var(--ok)}
-  @media(max-width:420px){.timer{font-size:40px}}
-</style>
-<style>
-.afd-bar{position:fixed;left:0;right:0;bottom:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;gap:14px;padding:9px 16px;background:rgba(255,252,248,.97);border-top:1px solid #ffe2c4;box-shadow:0 -2px 14px rgba(255,122,0,.10);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;color:#8a5a1e;}
-.afd-bar .afd-text{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.afd-bar a.afd-link{color:#ff7a00;font-weight:600;text-decoration:none;}
-.afd-bar a.afd-go{margin-left:auto;flex:0 0 auto;background:linear-gradient(135deg,#ffa64d,#ff6a00);color:#fff;padding:7px 16px;border-radius:999px;font-weight:600;text-decoration:none;box-shadow:0 2px 10px rgba(255,106,0,.30);}
-.afd-bar a.afd-go:active{transform:translateY(1px);}
-.afd-modal{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(20,12,0,.45);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
-.afd-modal.afd-show{display:flex;}
-.afd-card{position:relative;width:min(360px,92vw);background:#fff;border-radius:22px;padding:30px 24px 26px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.28);animation:afdPop .26s cubic-bezier(.2,.8,.3,1.2);}
-@keyframes afdPop{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
-.afd-card .afd-close{position:absolute;top:12px;right:15px;border:none;background:none;font-size:24px;line-height:1;color:#cfcfcf;cursor:pointer;padding:4px;}
-.afd-card .afd-emoji{font-size:42px;line-height:1;}
-.afd-card h3{margin:10px 0 8px;font-size:19px;color:#2b2b2b;}
-.afd-card p{margin:0 0 20px;font-size:14px;line-height:1.65;color:#6b6b6b;}
-.afd-card p a{color:#ff7a00;font-weight:600;text-decoration:none;}
-.afd-card a.afd-support{display:inline-block;background:linear-gradient(135deg,#ffa64d,#ff6a00);color:#fff;padding:12px 28px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;box-shadow:0 6px 18px rgba(255,106,0,.35);}
-.afd-card a.afd-support:active{transform:translateY(1px);}
-@media(max-width:520px){.afd-bar{font-size:13px;gap:10px;}.afd-bar a.afd-go{padding:6px 12px;}}
+  .status.err{color:var(--danger)}
+  .sync-box{display:grid;gap:6px;margin-top:10px}
+  .sync-box label{margin:4px 0 0}
+
+  /* focus overlay */
+  .focus{
+    position:fixed;inset:0;z-index:80;display:none;overflow:auto;
+    background:radial-gradient(120% 90% at 50% 0%,#17352b 0%,#0c1b15 55%,#08110e 100%);
+    color:#eaf3ee; color-scheme:dark;
+  }
+  .focus.on{display:flex;align-items:flex-start;justify-content:center;padding:20px 18px 40px}
+  .focus-inner{width:min(560px,100%);padding-top:min(4vh,26px)}
+  .f-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:24px}
+  .f-brand{font-size:11px;letter-spacing:2.4px;color:#9dc4b3;font-weight:600;text-transform:uppercase}
+  .f-leave{border:1px solid rgba(255,255,255,.18);color:#b6cdc2;border-radius:99px;padding:7px 13px;font-size:12px}
+  .f-leave:hover{border-color:rgba(255,255,255,.38);color:#eaf3ee}
+  .f-main{text-align:center}
+  .f-timer{
+    font-size:clamp(64px,17vw,98px);font-weight:700;letter-spacing:2px;line-height:1;
+    font-variant-numeric:tabular-nums;color:#f3fbf7;
+  }
+  .f-note{color:#93b6a7;font-size:13px;margin-top:10px;letter-spacing:.3px}
+  .f-bar{height:4px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:20px 0 22px}
+  .f-bar i{display:block;height:100%;width:0;background:#7fd6b0;border-radius:99px}
+  .breath-zone{display:flex;flex-direction:column;align-items:center;margin-bottom:22px}
+  .breath-circle{
+    width:136px;height:136px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:15px;font-weight:600;color:#c9f3e0;letter-spacing:2px;
+    border:1.5px solid rgba(127,214,176,.5);
+    background:radial-gradient(circle at 50% 45%,rgba(127,214,176,.22),rgba(127,214,176,.04));
+    will-change:transform;
+  }
+  .breath-cap{font-size:11px;color:#7fa595;margin-top:10px;letter-spacing:.6px}
+  .steps{
+    text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+    border-radius:16px;padding:4px 16px;margin-bottom:18px;
+  }
+  .steps label{
+    display:flex;gap:10px;align-items:flex-start;padding:11px 0;margin:0;
+    border-bottom:1px solid rgba(255,255,255,.07);font-size:13.5px;font-weight:400;color:#d6e7df;cursor:pointer;line-height:1.6;
+  }
+  .steps label:last-child{border-bottom:0}
+  .steps input{width:17px;height:17px;margin:3px 0 0;padding:0;flex-shrink:0;accent-color:#7fd6b0;background:transparent}
+  .steps input:checked + span{color:#7b978b;text-decoration:line-through}
+  .f-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .f-ghost{background:transparent;border:1px solid rgba(255,255,255,.16);color:#a9c2b7;border-radius:99px;padding:9px 16px;font-size:12.5px}
+  .f-ghost:hover{color:#eaf3ee;border-color:rgba(255,255,255,.35)}
+  .f-primary{background:#7fd6b0;color:#0b1b15;border-radius:99px;padding:11px 20px;font-size:13.5px;font-weight:700}
+  .f-primary:hover{filter:brightness(1.04)}
+  .abort-zone{margin-top:16px;padding:14px 14px 12px;border-radius:14px;background:rgba(255,120,90,.07);border:1px solid rgba(255,140,110,.24);color:#e6c7bd;font-size:12.5px;line-height:1.65}
+  .abort-zone p{margin:0 0 10px}
+  .abort-zone .row{justify-content:center;margin-top:8px}
+  .hold-btn{position:relative;overflow:hidden;width:100%;min-height:46px;border-radius:12px;border:1px solid rgba(255,150,120,.5);background:rgba(255,120,90,.14);color:#ffd9cf;font-weight:600;font-size:13.5px;user-select:none;-webkit-user-select:none;touch-action:none;font-family:inherit}
+  .hold-btn i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,120,90,.42);pointer-events:none}
+  .hold-btn span{position:relative;z-index:1;pointer-events:none}
+  .done-view{text-align:center}
+  .done-kicker{font-size:11px;letter-spacing:2.6px;color:#7fd6b0;text-transform:uppercase;font-weight:600;margin-bottom:13px}
+  .done-title{font-size:clamp(30px,7.5vw,42px);line-height:1.2;letter-spacing:-1px;margin:0 0 12px;font-weight:750;color:#f3fbf7}
+  .done-sub{color:#a3bfb4;font-size:13.5px;line-height:1.8;margin:0 auto 22px;max-width:410px}
+  .quick-form{text-align:left;max-width:420px;margin:0 auto 16px}
+  .quick-form label{display:block;font-size:11.5px;color:#8fb0a3;margin:10px 0 4px;font-weight:600}
+  .quick-form input{
+    width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13);
+    border-radius:10px;color:#eaf3ee;padding:10px 12px;font:inherit;font-size:13px;outline:none;
+  }
+  .quick-form input:focus{border-color:#7fd6b0}
+  .quick-form input::placeholder{color:#5d7a6d}
+  .quick-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+
+  @media(max-width:520px){
+    body{padding:14px 12px 36px}
+    .card{padding:18px;border-radius:18px}
+    .hero{padding:22px 18px 18px}
+    .stat-grid{grid-template-columns:repeat(2,1fr)}
+    .active-bar{flex-direction:column;align-items:flex-start}
+    .focus.on{padding:16px 14px 34px}
+    .steps label{font-size:13px}
+  }
 </style>
 <script src="https://apple-pc.github.io/macl/maint.js" defer></script>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div>
-      <h1>暂停助手</h1>
-      <p class="sub">离开场景 → 延迟 → 记录 → 恢复。有念头不算没守住。</p>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div><b>暂停助手</b><span>PAUSE HELPER</span></div>
     </div>
-    <button id="themeBtn" class="ghost sm" title="切换深色/浅色">深色</button>
+    <button id="themeBtn" class="ghost sm">深色</button>
   </header>
 
-  <section class="card" id="urgeCard">
-    <h2>我现在想重复旧习惯</h2>
-    <p class="muted">先别硬扛，点下面开始 15 分钟延迟。关掉页面再回来，计时还在。</p>
-    <div class="row">
-      <button id="startBtn">开始 15 分钟延迟</button>
-      <button id="emergencyBtn" class="ghost">紧急模式（全屏）</button>
+  <section class="card hero" id="homeCard">
+    <div class="eyebrow">离开场景 · 延迟 · 记录 · 恢复</div>
+    <h1>有念头的时候，<br>先别做决定。</h1>
+    <p class="lead">离开现在的场景，跟着呼吸撑过 15 分钟。冲动会升起来，也会自己退下去。有念头不算没守住。</p>
+    <div class="cta-row">
+      <button id="startBtn" class="primary">开始 15 分钟延迟</button>
+      <button id="start5Btn" class="link-btn">只要 5 分钟</button>
     </div>
-
-    <div id="timerBox" class="hidden">
-      <div id="timer" class="timer">15:00</div>
-      <div class="bar"><i id="barFill"></i></div>
-      <div class="breath-wrap">
-        <div id="breathCircle" class="breath-circle">准备</div>
-      </div>
-      <div class="steps">
-        <strong>现在做这几步：</strong>
-        <ol>
-          <li>立刻离开床/当前房间，开灯。</li>
-          <li>冷水洗手洗脸，喝几口水。</li>
-          <li>站着做深蹲/拉伸，或出门走一圈。</li>
-          <li>慢慢呼吸：吸 4 秒 → 停 2 秒 → 呼 6 秒。</li>
-          <li>告诉自己：念头像浪，会升会降，我不必马上跟着走。</li>
-        </ol>
-      </div>
-      <div class="row">
-        <button id="againBtn" class="secondary">再延迟 5 分钟</button>
-        <button id="doneBtn">我完成了</button>
-        <button id="stopBtn" class="ghost">先停下计时</button>
-      </div>
-      <p id="timerNote" class="muted"></p>
+    <p class="fine">关掉页面也没关系，计时会接着走；提前结束需要按住确认，不会一键取消。</p>
+    <div id="activeBar" class="active-bar hidden">
+      <div><span class="dot"></span>延迟进行中<b id="activeLeft">15:00</b></div>
+      <button id="resumeBtn" class="secondary sm">回到冷静模式</button>
     </div>
+    <p id="gentleNote" class="gentle hidden"></p>
   </section>
 
-  <section class="card">
-    <h2>今日打卡</h2>
-    <div class="row">
-      <div>当前连续：<span id="streak" class="streak">0</span> 天</div>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <button id="checkinBtn">今天完成了</button>
-      <span id="checkinMsg" class="ok-text"></span>
+  <section class="card" id="statsCard">
+    <div class="card-head">
+      <h2>这段日子</h2>
+      <span class="hint">只统计真正走完的延迟</span>
     </div>
     <div class="stat-grid">
-      <div class="stat"><b id="stTotal">0</b><span>累计天数</span></div>
-      <div class="stat"><b id="stBest">0</b><span>最长连续</span></div>
-      <div class="stat"><b id="stWeek">0</b><span>近 7 天延迟</span></div>
-      <div class="stat"><b id="stRec">0</b><span>记录条数</span></div>
+      <div class="stat"><b id="stToday">0</b><span>今日完成</span></div>
+      <div class="stat"><b id="stWeek">0</b><span>近 7 天</span></div>
+      <div class="stat"><b id="streak">0</b><span>连续天数</span></div>
+      <div class="stat"><b id="stTotal">0</b><span>累计完成</span></div>
     </div>
     <div id="heat" class="heat"></div>
     <div class="legend">
       少 <i style="background:var(--heat0)"></i><i style="background:var(--heat1)"></i><i style="background:var(--heat2)"></i><i style="background:var(--heat3)"></i><i style="background:var(--heat4)"></i> 多
-      <span style="margin-left:8px">近 8 周</span>
+      <span>近 8 周 · 有走完延迟的日子</span>
     </div>
-    <p class="muted">只记录「今天完成了」，不写自责小作文。</p>
   </section>
 
-  <section class="card">
-    <h2>记录容易发生的时刻</h2>
+  <section class="card" id="recordsCard">
+    <div class="card-head">
+      <h2>记录容易发生的时刻</h2>
+      <span class="hint">写一句就够</span>
+    </div>
     <form id="recordForm">
-      <label for="scene">当时在哪/在做什么</label>
+      <label for="scene">当时在哪 / 在做什么</label>
       <input id="scene" placeholder="例如：睡前躺床上刷手机" required autocomplete="off" />
       <div class="chips" data-for="scene"></div>
 
-      <label for="trigger">当时是什么念头/情境</label>
+      <label for="trigger">当时是什么念头 / 情境</label>
       <input id="trigger" placeholder="例如：无聊、焦虑、刷到不想看的内容" required autocomplete="off" />
       <div class="chips" data-for="trigger"></div>
 
       <label for="plan">下次怎么打断</label>
-      <input id="plan" placeholder="例如：手机放远，起身洗脸，计时15分钟" required autocomplete="off" />
+      <input id="plan" placeholder="例如：手机放远，起身洗脸，计时 15 分钟" required autocomplete="off" />
       <div class="chips" data-for="plan"></div>
 
-      <div class="row" style="margin-top:10px">
-        <button type="submit">保存记录</button>
-        <button type="button" id="clearRecords" class="danger">清空全部记录</button>
+      <div class="row" style="margin-top:14px">
+        <button type="submit" class="primary sm">保存记录</button>
+        <button type="button" id="clearRecords" class="danger sm">清空全部记录</button>
       </div>
     </form>
-    <div style="margin-top:12px">
-      <input id="search" placeholder="搜索记录（场景 / 念头 / 计划）" autocomplete="off" />
-    </div>
-    <div id="records" style="margin-top:10px"></div>
-  </section>
-
-  <section class="card">
-    <h2>保存到仓库</h2>
-    <p class="muted">点一下就提交到私有数据仓库。本机也留一份，断网照样能用。</p>
-    <div class="row">
-      <button id="synNow" class="save-btn">保存到仓库</button>
-      <span id="syncStatus" class="status"></span>
-    </div>
-    <p id="saveHint" class="muted">首次使用填一次 token，之后就是一键保存。</p>
-    <details id="syncDetails">
-      <summary>仓库与 token 设置（只存在本机浏览器，不进代码）</summary>
-      <div class="sync-box" style="margin-top:10px">
-        <label for="synOwner">账号</label>
-        <input id="synOwner" placeholder="apple-PC" autocomplete="off" />
-        <label for="synRepo">数据仓库（建议私有）</label>
-        <input id="synRepo" placeholder="pause-helper-data" autocomplete="off" />
-        <label for="synPath">文件路径</label>
-        <input id="synPath" placeholder="data/pause-data.json" autocomplete="off" />
-        <label for="synToken">Token（fine-grained，仅 Contents 读写）</label>
-        <input id="synToken" type="password" placeholder="github_pat_..." autocomplete="off" />
-        <div class="row">
-          <label style="margin:0;display:flex;align-items:center;gap:6px;font-weight:500">
-            <input type="checkbox" id="synAuto" style="width:auto" /> 改动后自动备份
-          </label>
-        </div>
-        <div class="row">
-          <button id="synSave" class="secondary sm">保存设置</button>
-          <button id="synPull" class="ghost sm">从仓库恢复</button>
-          <button id="synClear" class="danger sm">清除 token</button>
-        </div>
-      </div>
-    </details>
-    <div class="row" style="margin-top:10px">
-      <button id="exportBtn" class="ghost sm">导出 JSON</button>
-      <button id="importBtn" class="ghost sm">导入 JSON</button>
-      <input id="importFile" type="file" accept="application/json,.json" class="hidden" />
-    </div>
-    <p id="storeNote" class="muted" style="margin-top:8px"></p>
+    <input id="search" class="search-input" placeholder="搜索记录（场景 / 念头 / 计划）" autocomplete="off" />
+    <div id="records" class="records"></div>
   </section>
 
   <section class="card">
     <details>
-      <summary>没守住后的恢复预案（点开）</summary>
+      <summary>没守住之后的恢复预案</summary>
       <ol>
         <li>不骂自己、不发毒誓、不说「全完了」。</li>
-        <li>24 小时内恢复原计划。</li>
+        <li>24 小时内回到原计划。</li>
         <li>只记一句：什么时候、在哪、当时什么念头、下次怎么打断。</li>
         <li>调整环境，比惩罚自己有用。</li>
-        <li>如果痛苦到影响睡眠、学习、情绪，找学校心理老师、心理咨询或精神心理科。</li>
+        <li>如果痛苦已经影响睡眠、学习或情绪，找学校心理老师、心理咨询或精神心理科。</li>
       </ol>
     </details>
   </section>
 
-  <p class="muted">提示：这是自助辅助工具，不替代专业帮助。</p>
+  <section class="card">
+    <details id="dataDetails">
+      <summary>数据与备份</summary>
+      <div class="data-body">
+        <div class="row">
+          <button id="exportBtn" class="ghost sm">导出 JSON</button>
+          <button id="importBtn" class="ghost sm">导入 JSON</button>
+          <input id="importFile" type="file" accept="application/json,.json" class="hidden" />
+        </div>
+        <p id="storeNote" class="fine"></p>
+        <div class="row" style="margin-top:14px">
+          <button id="synNow" class="secondary sm">保存到仓库</button>
+          <span id="syncStatus" class="status"></span>
+        </div>
+        <p id="saveHint" class="fine">可选：同步到自己的私有 GitHub 仓库，本机始终保留一份。</p>
+        <details id="syncDetails">
+          <summary class="sub-sum">仓库与 token 设置（只存在本机浏览器）</summary>
+          <div class="sync-box">
+            <label for="synOwner">账号</label>
+            <input id="synOwner" placeholder="apple-PC" autocomplete="off" />
+            <label for="synRepo">数据仓库（建议私有）</label>
+            <input id="synRepo" placeholder="pause-helper-data" autocomplete="off" />
+            <label for="synPath">文件路径</label>
+            <input id="synPath" placeholder="data/pause-data.json" autocomplete="off" />
+            <label for="synToken">Token（fine-grained，仅 Contents 读写）</label>
+            <input id="synToken" type="password" placeholder="github_pat_..." autocomplete="off" />
+            <label style="display:flex;align-items:center;gap:6px;font-weight:500;margin-top:6px">
+              <input type="checkbox" id="synAuto" style="width:auto" /> 改动后自动备份
+            </label>
+            <div class="row">
+              <button id="synSave" class="secondary sm">保存设置</button>
+              <button id="synPull" class="ghost sm">从仓库恢复</button>
+              <button id="synClear" class="danger sm">清除 token</button>
+            </div>
+          </div>
+        </details>
+      </div>
+    </details>
+  </section>
+
+  <p class="fine center">这是自助辅助工具，不替代专业帮助。</p>
 </div>
 
-<div id="emergency" class="overlay">
-  <h2>停一下，先拖 15 分钟</h2>
-  <div class="breath-wrap">
-    <div id="breathCircle2" class="breath-circle">准备</div>
+<!-- ── 冷静模式 ── -->
+<div id="focus" class="focus" role="dialog" aria-modal="true" aria-label="冷静模式">
+  <div class="focus-inner">
+    <div class="f-top">
+      <div class="f-brand">冷静模式 · <span id="fPlan">15 分钟</span></div>
+      <button id="leaveBtn" class="f-leave">稍后再看（计时继续）</button>
+    </div>
+
+    <div id="sessionView" class="f-main">
+      <div id="fTimer" class="f-timer">15:00</div>
+      <div id="fNote" class="f-note">不做决定，先离开这里</div>
+      <div class="f-bar"><i id="fBar"></i></div>
+
+      <div class="breath-zone">
+        <div id="breathCircle" class="breath-circle">吸气</div>
+        <div class="breath-cap">吸 4 秒 · 停 2 秒 · 呼 6 秒</div>
+      </div>
+
+      <div class="steps">
+        <label><input type="checkbox" /><span>站起来，离开床 / 当前房间，把灯打开</span></label>
+        <label><input type="checkbox" /><span>冷水洗手洗脸，喝几口水</span></label>
+        <label><input type="checkbox" /><span>站着做深蹲或拉伸，或者出门走一圈</span></label>
+        <label><input type="checkbox" /><span>跟着圆圈慢慢呼吸：吸 4 秒 → 停 2 秒 → 呼 6 秒</span></label>
+        <label><input type="checkbox" /><span>告诉自己：念头像浪，会升会降，我不必马上跟着走</span></label>
+      </div>
+
+      <div class="f-actions">
+        <button id="abortOpen" class="f-ghost">我想提前结束</button>
+      </div>
+      <div id="abortZone" class="abort-zone hidden">
+        <p>提前结束不算失败，但请先按住 2 秒确认——你不想在一时冲动里做决定。</p>
+        <button id="abortHold" class="hold-btn"><i id="abortFill"></i><span>按住 2 秒放弃本次延迟</span></button>
+        <div class="row">
+          <button id="abortCancel" class="f-ghost">继续等</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="doneView" class="f-main hidden">
+      <div id="doneKicker" class="done-kicker">15 分钟到了</div>
+      <h2 id="doneTitle" class="done-title">这一轮，你守住了。</h2>
+      <p id="doneSub" class="done-sub">冲动已经过了最高点。先别急着做决定，花 30 秒记一下刚才发生了什么，下次会更容易打断。</p>
+
+      <div class="quick-form">
+        <label for="cScene">当时在哪 / 在做什么</label>
+        <input id="cScene" list="dlScene" placeholder="例如：睡前躺床上刷手机" autocomplete="off" />
+        <label for="cTrigger">当时是什么念头 / 情境</label>
+        <input id="cTrigger" list="dlTrigger" placeholder="例如：无聊、焦虑、累" autocomplete="off" />
+        <label for="cPlan">下次怎么打断</label>
+        <input id="cPlan" list="dlPlan" placeholder="例如：手机放远，起身洗脸" autocomplete="off" />
+      </div>
+      <div class="quick-actions">
+        <button id="cSave" class="f-primary">保存并关闭</button>
+        <button id="cSkip" class="f-ghost">先不记，关闭</button>
+      </div>
+      <div class="f-actions" style="margin-top:14px">
+        <button id="cAgain" class="f-ghost">还想再等 5 分钟</button>
+      </div>
+    </div>
   </div>
-  <ol>
-    <li>站起来，离开现在的位置。</li>
-    <li>开灯，走到另一个房间。</li>
-    <li>冷水洗手洗脸，喝几口水。</li>
-    <li>跟着圆圈呼吸：吸 4 秒 → 停 2 秒 → 呼 6 秒。</li>
-    <li>念一句：念头会降，我不必现在跟着走。</li>
-  </ol>
-  <button id="emStart" class="big">开始 15 分钟延迟</button>
-  <button id="emClose" class="ghost big" style="margin-top:10px">返回</button>
 </div>
+
+<datalist id="dlScene"></datalist>
+<datalist id="dlTrigger"></datalist>
+<datalist id="dlPlan"></datalist>
 
 <script>
 (function(){
@@ -302,6 +403,7 @@
   var K_TIMER = "pauseTimer";
   var K_SYNC  = "pauseSync";
   var K_THEME = "pauseTheme";
+  var K_SESS  = "pauseSessions";
 
   function $(id){ return document.getElementById(id); }
   function readJSON(key, fallback){
@@ -331,7 +433,7 @@
     return out;
   }
 
-  /* ---------------- dirty state ---------------- */
+  /* ---------------- data ---------------- */
   var dirty = false;
   function setDirty(v){
     dirty = v;
@@ -340,24 +442,22 @@
   }
   function markDirty(){ setDirty(true); }
 
-  /* ---------------- data ---------------- */
-  var checkins = readJSON(K_CHECK, []);
-  if(!Array.isArray(checkins)) checkins = [];
-  var records = readJSON(K_REC, []);
-  if(!Array.isArray(records)) records = [];
-  var delays = readJSON(K_DELAY, []);
-  if(!Array.isArray(delays)) delays = [];
+  var checkins = readJSON(K_CHECK, []); if(!Array.isArray(checkins)) checkins = [];
+  var records  = readJSON(K_REC, []);   if(!Array.isArray(records)) records = [];
+  var delays   = readJSON(K_DELAY, []); if(!Array.isArray(delays)) delays = [];
+  var sessions = readJSON(K_SESS, []);  if(!Array.isArray(sessions)) sessions = [];
 
   function saveCheckins(){ writeJSON(K_CHECK, checkins); markDirty(); }
   function saveRecords(){ writeJSON(K_REC, records); markDirty(); }
   function saveDelays(){ writeJSON(K_DELAY, delays); markDirty(); }
+  function saveSessions(){ writeJSON(K_SESS, sessions); markDirty(); }
 
   /* ---------------- theme ---------------- */
   function applyTheme(t){
     if(t === "dark"){ document.body.classList.add("dark"); $("themeBtn").textContent = "浅色"; }
     else { document.body.classList.remove("dark"); $("themeBtn").textContent = "深色"; }
     var meta = document.querySelector('meta[name="theme-color"]');
-    if(meta) meta.setAttribute("content", t === "dark" ? "#0f1420" : "#f4f6f8");
+    if(meta) meta.setAttribute("content", t === "dark" ? "#0f1412" : "#f4f3ee");
   }
   var savedTheme = localStorage.getItem(K_THEME);
   if(!savedTheme){
@@ -383,36 +483,18 @@
     while(set[dateStr(d)]){ count++; d.setDate(d.getDate() - 1); }
     return count;
   }
-  function calcBest(){
-    var keys = uniq(checkins).sort();
-    var best = 0, run = 0, prev = null;
-    keys.forEach(function(k){
-      var cur = new Date(k + "T00:00:00");
-      if(prev && Math.round((cur - prev) / 86400000) === 1){ run++; }
-      else { run = 1; }
-      if(run > best) best = run;
-      prev = cur;
-    });
-    return best;
-  }
   function delaysInLastDays(n){
     var from = Date.now() - n * 86400000;
     return delays.filter(function(t){ return t >= from; }).length;
   }
-
   function renderStats(){
-    $("streak").textContent = calcStreak();
-    $("stTotal").textContent = uniq(checkins).length;
-    $("stBest").textContent = calcBest();
-    $("stWeek").textContent = delaysInLastDays(7);
-    $("stRec").textContent = records.length;
-
     var today = todayStr();
-    var msg = $("checkinMsg");
-    if(checkins.indexOf(today) !== -1){ msg.textContent = "今天已完成 ✓"; $("checkinBtn").disabled = true; }
-    else { msg.textContent = ""; $("checkinBtn").disabled = false; }
+    var todayCount = delays.filter(function(t){ return dateStr(new Date(t)) === today; }).length;
+    $("stToday").textContent = todayCount;
+    $("stWeek").textContent = delaysInLastDays(7);
+    $("streak").textContent = calcStreak();
+    $("stTotal").textContent = delays.length;
   }
-
   function renderHeat(){
     var box = $("heat");
     box.innerHTML = "";
@@ -428,144 +510,13 @@
       var k = dateStr(cur);
       var el = document.createElement("i");
       el.setAttribute("data-lv", set[k] ? "4" : "0");
-      el.title = k + (set[k] ? " 已完成" : " 未记录");
+      el.title = k + (set[k] ? " 有完成延迟" : " 没有记录");
       if(k === tKey) el.className = "today";
       box.appendChild(el);
       cur.setDate(cur.getDate() + 1);
       guard++;
     }
   }
-
-  /* ---------------- timer ---------------- */
-  var remaining = 15 * 60;
-  var totalSec = 15 * 60;
-  var endAt = 0;
-  var interval = null;
-  var rafId = null;
-
-  var startBtn = $("startBtn"), timerBox = $("timerBox"), timerEl = $("timer");
-
-  function setTimerUI(){
-    timerEl.textContent = fmtTime(Math.max(0, remaining));
-    var done = Math.max(0, totalSec - remaining);
-    $("barFill").style.width = (totalSec ? Math.min(100, done / totalSec * 100) : 0) + "%";
-  }
-
-  function persistTimer(){
-    if(endAt > Date.now()){ writeJSON(K_TIMER, { endAt: endAt, total: totalSec }); }
-    else { localStorage.removeItem(K_TIMER); }
-  }
-
-  function startBreath(){
-    stopBreath();
-    var t0 = performance.now();
-    var c1 = $("breathCircle"), c2 = $("breathCircle2");
-    function frame(now){
-      var p = ((now - t0) / 1000) % 12;
-      var scale, text;
-      if(p < 4){ scale = 0.72 + (p/4) * 0.28; text = "吸气"; }
-      else if(p < 6){ scale = 1; text = "停住"; }
-      else { scale = 1 - ((p-6)/6) * 0.28; text = "呼气"; }
-      var s = "scale(" + scale.toFixed(3) + ")";
-      if(c1){ c1.style.transform = s; c1.textContent = text; }
-      if(c2){ c2.style.transform = s; c2.textContent = text; }
-      rafId = requestAnimationFrame(frame);
-    }
-    rafId = requestAnimationFrame(frame);
-  }
-  function stopBreath(){
-    if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
-  }
-
-  function tick(){
-    remaining = Math.max(0, Math.round((endAt - Date.now()) / 1000));
-    setTimerUI();
-    if(remaining <= 0) finishTimer();
-  }
-
-  function finishTimer(){
-    if(interval){ clearInterval(interval); interval = null; }
-    stopBreath();
-    localStorage.removeItem(K_TIMER);
-    timerEl.textContent = "00:00";
-    $("barFill").style.width = "100%";
-    delays.push(Date.now());
-    saveDelays();
-    renderStats();
-    $("timerNote").textContent = "完成了这一轮延迟。记一下刚才的场景，下次更容易打断。";
-    scheduleSync();
-    try{
-      if(window.navigator && navigator.vibrate) navigator.vibrate([200,100,200]);
-      if("Notification" in window && Notification.permission === "granted"){
-        new Notification("延迟完成", { body: "15 分钟过去了，念头应该降下来了。" });
-      }
-    }catch(e){}
-    alert("你已经延迟了 15 分钟。念头会降下来。可以继续延迟，或记录一下容易发生的时刻。");
-  }
-
-  function startTimer(minutes){
-    if(interval){ clearInterval(interval); interval = null; }
-    totalSec = minutes * 60;
-    remaining = totalSec;
-    endAt = Date.now() + remaining * 1000;
-    setTimerUI();
-    timerBox.classList.remove("hidden");
-    startBtn.classList.add("hidden");
-    $("timerNote").textContent = "";
-    persistTimer();
-    interval = setInterval(tick, 250);
-    startBreath();
-    try{ if("Notification" in window && Notification.permission === "default") Notification.requestPermission(); }catch(e){}
-  }
-
-  function stopTimer(){
-    if(interval){ clearInterval(interval); interval = null; }
-    stopBreath();
-    localStorage.removeItem(K_TIMER);
-    endAt = 0;
-    timerBox.classList.add("hidden");
-    startBtn.classList.remove("hidden");
-    $("timerNote").textContent = "";
-  }
-
-  startBtn.addEventListener("click", function(){ startTimer(15); });
-  $("againBtn").addEventListener("click", function(){ startTimer(5); });
-  $("stopBtn").addEventListener("click", stopTimer);
-  $("doneBtn").addEventListener("click", function(){
-    stopTimer();
-    markCheckin();
-  });
-
-  (function restoreTimer(){
-    var saved = readJSON(K_TIMER, null);
-    if(!saved || !saved.endAt) return;
-    if(saved.endAt > Date.now()){
-      totalSec = saved.total || 900;
-      endAt = saved.endAt;
-      remaining = Math.max(0, Math.round((endAt - Date.now())/1000));
-      setTimerUI();
-      timerBox.classList.remove("hidden");
-      startBtn.classList.add("hidden");
-      $("timerNote").textContent = "计时是从你上次关页面时接着走的。";
-      interval = setInterval(tick, 250);
-      startBreath();
-    } else {
-      localStorage.removeItem(K_TIMER);
-    }
-  })();
-
-  /* ---------------- checkin ---------------- */
-  function markCheckin(){
-    var today = todayStr();
-    if(checkins.indexOf(today) === -1){
-      checkins.push(today);
-      saveCheckins();
-    }
-    renderStats();
-    renderHeat();
-    scheduleSync();
-  }
-  $("checkinBtn").addEventListener("click", markCheckin);
 
   /* ---------------- records ---------------- */
   var sceneEl = $("scene"), triggerEl = $("trigger"), planEl = $("plan");
@@ -577,6 +528,15 @@
     trigger: ["无聊", "焦虑", "孤独", "累了想放松", "刷到擦边内容", "被事情打击"],
     plan: ["手机放客厅", "起身洗脸", "计时15分钟", "出门走一圈", "找人聊两句", "做20个深蹲"]
   };
+
+  Object.keys(PRESETS).forEach(function(k){
+    var dl = document.getElementById("dl" + k.charAt(0).toUpperCase() + k.slice(1));
+    if(dl){
+      PRESETS[k].forEach(function(txt){
+        var o = document.createElement("option"); o.value = txt; dl.appendChild(o);
+      });
+    }
+  });
 
   Array.prototype.forEach.call(document.querySelectorAll(".chips"), function(box){
     var key = box.getAttribute("data-for");
@@ -602,7 +562,7 @@
     recordsEl.innerHTML = "";
     if(list.length === 0){
       var p = document.createElement("p");
-      p.className = "muted";
+      p.className = "empty-note";
       p.textContent = records.length === 0 ? "还没有记录。" : "没有匹配的记录。";
       recordsEl.appendChild(p);
       return;
@@ -612,13 +572,12 @@
       div.className = "record";
 
       var del = document.createElement("button");
-      del.className = "del danger sm";
+      del.className = "del danger";
       del.textContent = "删除";
       del.addEventListener("click", function(){
         records = records.filter(function(r){ return r.id !== item.id; });
         saveRecords();
         renderRecords();
-        renderStats();
         scheduleSync();
       });
 
@@ -627,11 +586,14 @@
       meta.textContent = item.time;
 
       var line1 = document.createElement("div");
-      line1.textContent = "场景：" + item.scene;
+      line1.innerHTML = '<span class="k">场景：</span>';
+      line1.appendChild(document.createTextNode(item.scene));
       var line2 = document.createElement("div");
-      line2.textContent = "当时的念头/情境：" + item.trigger;
+      line2.innerHTML = '<span class="k">念头：</span>';
+      line2.appendChild(document.createTextNode(item.trigger));
       var line3 = document.createElement("div");
-      line3.textContent = "下次打断：" + item.plan;
+      line3.innerHTML = '<span class="k">下次打断：</span>';
+      line3.appendChild(document.createTextNode(item.plan));
 
       div.appendChild(del);
       div.appendChild(meta);
@@ -642,59 +604,348 @@
     });
   }
 
-  $("recordForm").addEventListener("submit", function(e){
-    e.preventDefault();
-    var scene = sceneEl.value.trim(), trigger = triggerEl.value.trim(), plan = planEl.value.trim();
-    if(!scene || !trigger || !plan) return;
+  function pushRecord(scene, trigger, plan){
     records.push({
       id: String(Date.now()) + Math.random().toString(16).slice(2),
       time: new Date().toLocaleString(),
       scene: scene, trigger: trigger, plan: plan
     });
     saveRecords();
-    $("recordForm").reset();
     renderRecords();
-    renderStats();
     scheduleSync();
+  }
+
+  $("recordForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var scene = sceneEl.value.trim(), trigger = triggerEl.value.trim(), plan = planEl.value.trim();
+    if(!scene || !trigger || !plan) return;
+    pushRecord(scene, trigger, plan);
+    $("recordForm").reset();
   });
 
   searchEl.addEventListener("input", renderRecords);
 
   $("clearRecords").addEventListener("click", function(){
-    if(confirm("确定清空全部记录？（打卡和统计不受影响）")){
+    if(confirm("确定清空全部记录？（统计不受影响）")){
       records = [];
       saveRecords();
       renderRecords();
-      renderStats();
       scheduleSync();
     }
   });
 
-  /* ---------------- emergency ---------------- */
-  $("emergencyBtn").addEventListener("click", function(){
-    $("emergency").classList.add("on");
+  /* ---------------- focus / timer ---------------- */
+  var active = null;
+  var tickHandle = null;
+  var rafId = null;
+  var wakeLock = null;
+  var audioCtx = null;
+  var focusEl = $("focus"), sessionView = $("sessionView"), doneView = $("doneView");
+
+  function persistTimer(){
+    if(active){ writeJSON(K_TIMER, { startAt: active.startAt, endAt: active.endAt, total: active.total }); }
+    else { try{ localStorage.removeItem(K_TIMER); }catch(e){} }
+  }
+  function startBreath(){
+    stopBreath();
+    var t0 = performance.now();
+    var c = $("breathCircle");
+    function frame(now){
+      var p = ((now - t0) / 1000) % 12;
+      var scale, text;
+      if(p < 4){ scale = 0.72 + (p/4) * 0.28; text = "吸气"; }
+      else if(p < 6){ scale = 1; text = "停住"; }
+      else { scale = 1 - ((p-6)/6) * 0.28; text = "呼气"; }
+      if(c){ c.style.transform = "scale(" + scale.toFixed(3) + ")"; c.textContent = text; }
+      rafId = requestAnimationFrame(frame);
+    }
+    rafId = requestAnimationFrame(frame);
+  }
+  function stopBreath(){
+    if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+  }
+  function acquireWake(){
+    try{
+      if("wakeLock" in navigator && active && !wakeLock){
+        navigator.wakeLock.request("screen").then(function(w){
+          wakeLock = w;
+          w.addEventListener("release", function(){ wakeLock = null; });
+        }).catch(function(){});
+      }
+    }catch(e){}
+  }
+  function releaseWake(){
+    try{ if(wakeLock){ wakeLock.release(); wakeLock = null; } }catch(e){}
+  }
+  function enterFull(){
+    try{
+      if(document.documentElement.requestFullscreen && !document.fullscreenElement){
+        document.documentElement.requestFullscreen().catch(function(){});
+      }
+    }catch(e){}
+  }
+  function exitFull(){
+    try{
+      if(document.fullscreenElement && document.exitFullscreen){
+        document.exitFullscreen().catch(function(){});
+      }
+    }catch(e){}
+  }
+  function chime(){
+    try{
+      if(!audioCtx){
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if(!Ctx) return;
+        audioCtx = new Ctx();
+      }
+      if(audioCtx.state === "suspended") audioCtx.resume();
+      [523.25, 659.25].forEach(function(f, i){
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "sine"; o.frequency.value = f;
+        var t = audioCtx.currentTime + i * 0.3;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.12, t + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t); o.stop(t + 1.2);
+      });
+    }catch(e){}
+  }
+  function updateTimerUI(){
+    if(!active) return;
+    var left = Math.max(0, Math.ceil((active.endAt - Date.now()) / 1000));
+    $("fTimer").textContent = fmtTime(left);
+    $("activeLeft").textContent = fmtTime(left);
+    var pct = Math.min(100, Math.max(0, (1 - left / active.total) * 100));
+    $("fBar").style.width = pct.toFixed(1) + "%";
+    document.title = left > 0 ? fmtTime(left) + " · 冷静中" : "暂停助手";
+  }
+  function tick(){
+    if(!active) return;
+    if(Date.now() >= active.endAt){ completeDelay(false); return; }
+    updateTimerUI();
+  }
+  function updateActiveBar(){
+    var bar = $("activeBar");
+    if(active){
+      bar.classList.remove("hidden");
+      updateTimerUI();
+    } else {
+      bar.classList.add("hidden");
+    }
+  }
+
+  function showSessionView(){
+    sessionView.classList.remove("hidden");
+    doneView.classList.add("hidden");
+    $("leaveBtn").classList.remove("hidden");
+    $("abortOpen").classList.remove("hidden");
+    $("abortZone").classList.add("hidden");
+    $("fPlan").textContent = Math.round(active.total / 60) + " 分钟";
+  }
+  function openFocus(){
+    if(!active) return;
+    focusEl.classList.add("on");
+    showSessionView();
+    updateTimerUI();
     startBreath();
-  });
-  $("emClose").addEventListener("click", function(){
-    $("emergency").classList.remove("on");
+    enterFull();
+    acquireWake();
+  }
+  function closeFocus(){
+    focusEl.classList.remove("on");
     stopBreath();
-  });
-  $("emStart").addEventListener("click", function(){
-    $("emergency").classList.remove("on");
+    if(active) updateTimerUI();
+    else document.title = "暂停助手";
+    exitFull();
+  }
+  function beginDelay(minutes){
+    if(active){ return; }
+    var now = Date.now();
+    active = { startAt: now, endAt: now + minutes * 60 * 1000, total: minutes * 60 };
+    persistTimer();
+    $("gentleNote").classList.add("hidden");
+    $("abortZone").classList.add("hidden");
+    $("abortFill").style.width = "0%";
+    Array.prototype.forEach.call(document.querySelectorAll(".steps input"), function(cb){ cb.checked = false; });
+    try{
+      if(!audioCtx){
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if(Ctx) audioCtx = new Ctx();
+      }
+    }catch(e){}
+    try{
+      if("Notification" in window && Notification.permission === "default"){
+        Notification.requestPermission();
+      }
+    }catch(e){}
+    if(tickHandle){ clearInterval(tickHandle); }
+    tickHandle = setInterval(tick, 200);
+    openFocus();
+  }
+  function addCheckin(d){
+    var key = dateStr(d);
+    if(checkins.indexOf(key) === -1){ checkins.push(key); saveCheckins(); }
+  }
+  function completeDelay(wasAway){
+    if(!active) return;
+    if(tickHandle){ clearInterval(tickHandle); tickHandle = null; }
     stopBreath();
-    startTimer(15);
-    try{ window.scrollTo({ top: 0, behavior: "smooth" }); }catch(e){ window.scrollTo(0,0); }
+    var finishedAt = active.endAt;
+    var total = active.total;
+    var startAt = active.startAt;
+    var mins = Math.round(total / 60);
+    localStorage.removeItem(K_TIMER);
+    delays.push(finishedAt);
+    saveDelays();
+    addCheckin(new Date(finishedAt));
+    sessions.push({ startAt: startAt, endAt: finishedAt, total: total, status: "done" });
+    saveSessions();
+    if(tickHandle){ clearInterval(tickHandle); tickHandle = null; }
+    active = null;
+    releaseWake();
+    exitFull();
+    document.title = "暂停助手";
+    renderStats();
+    renderHeat();
+    updateActiveBar();
+
+    focusEl.classList.add("on");
+    sessionView.classList.add("hidden");
+    doneView.classList.remove("hidden");
+    $("leaveBtn").classList.add("hidden");
+    $("doneKicker").textContent = wasAway ? "你不在时，延迟已完成" : mins + " 分钟到了";
+    $("doneTitle").textContent = "这一轮，你守住了。";
+    $("doneSub").textContent = wasAway
+      ? "上次关掉页面也没关系，计时一直在走。先花 30 秒记一下当时发生了什么，下次会更容易打断。"
+      : "冲动已经过了最高点。先别急着做决定，花 30 秒记一下刚才发生了什么，下次会更容易打断。";
+    $("cScene").value = ""; $("cTrigger").value = ""; $("cPlan").value = "";
+    try{
+      if("Notification" in window && Notification.permission === "granted"){
+        new Notification("延迟完成", { body: mins + " 分钟过去了，念头应该退下去了。" });
+      }
+    }catch(e){}
+    try{ if(navigator.vibrate) navigator.vibrate([160, 90, 160]); }catch(e){}
+    setTimeout(chime, 120);
+    scheduleSync();
+  }
+  function abortSession(){
+    if(!active) return;
+    if(tickHandle){ clearInterval(tickHandle); tickHandle = null; }
+    stopBreath();
+    sessions.push({ startAt: active.startAt, endAt: Date.now(), total: active.total, status: "aborted" });
+    saveSessions();
+    localStorage.removeItem(K_TIMER);
+    active = null;
+    releaseWake();
+    document.title = "暂停助手";
+    updateActiveBar();
+    closeFocus();
+    renderStats();
+    var note = $("gentleNote");
+    note.textContent = "这次先到这里。有冲动不是失败——下次试试更早一点离开场景，或者先选 5 分钟。";
+    note.classList.remove("hidden");
+    scheduleSync();
+    try{ window.scrollTo({ top: 0, behavior: "smooth" }); }catch(e){ window.scrollTo(0, 0); }
+  }
+
+  /* hold-to-abort */
+  var holdTimer = null, holdStart = 0, holdRaf = null;
+  function stopHold(){
+    if(holdTimer){ clearTimeout(holdTimer); holdTimer = null; }
+    if(holdRaf){ cancelAnimationFrame(holdRaf); holdRaf = null; }
+    $("abortFill").style.width = "0%";
+  }
+  function startHold(e){
+    if(e && e.button !== undefined && e.button !== 0) return;
+    if(e && e.preventDefault) e.preventDefault();
+    if(holdTimer) return;
+    holdStart = performance.now();
+    var fill = $("abortFill");
+    function frame(now){
+      var pct = Math.min(100, (now - holdStart) / 2000 * 100);
+      fill.style.width = pct.toFixed(1) + "%";
+      if(pct < 100){ holdRaf = requestAnimationFrame(frame); }
+    }
+    holdRaf = requestAnimationFrame(frame);
+    holdTimer = setTimeout(function(){
+      stopHold();
+      abortSession();
+    }, 2000);
+  }
+  $("abortHold").addEventListener("pointerdown", startHold);
+  ["pointerup", "pointerleave", "pointercancel"].forEach(function(ev){
+    $("abortHold").addEventListener(ev, stopHold);
+  });
+  $("abortHold").addEventListener("contextmenu", function(e){ e.preventDefault(); });
+
+  /* events */
+  $("startBtn").addEventListener("click", function(){ beginDelay(15); });
+  $("start5Btn").addEventListener("click", function(){ beginDelay(5); });
+  $("resumeBtn").addEventListener("click", openFocus);
+  $("leaveBtn").addEventListener("click", function(){
+    closeFocus();
+    updateActiveBar();
+  });
+  $("abortOpen").addEventListener("click", function(){
+    $("abortZone").classList.toggle("hidden");
+  });
+  $("abortCancel").addEventListener("click", function(){
+    stopHold();
+    $("abortZone").classList.add("hidden");
+  });
+  $("cSave").addEventListener("click", function(){
+    var scene = $("cScene").value.trim(), trigger = $("cTrigger").value.trim(), plan = $("cPlan").value.trim();
+    if(scene || trigger || plan){
+      pushRecord(scene || "—", trigger || "—", plan || "—");
+    }
+    closeFocus();
+  });
+  $("cSkip").addEventListener("click", closeFocus);
+  $("cAgain").addEventListener("click", function(){
+    doneView.classList.add("hidden");
+    sessionView.classList.remove("hidden");
+    beginDelay(5);
+  });
+
+  /* restore on load */
+  (function restoreTimer(){
+    var saved = readJSON(K_TIMER, null);
+    if(!saved || !saved.endAt) return;
+    if(saved.endAt > Date.now()){
+      active = {
+        startAt: saved.startAt || (saved.endAt - (saved.total || 900) * 1000),
+        endAt: saved.endAt,
+        total: saved.total || 900
+      };
+      updateActiveBar();
+      if(tickHandle){ clearInterval(tickHandle); }
+      tickHandle = setInterval(tick, 200);
+      openFocus();
+    } else {
+      active = {
+        startAt: saved.startAt || (saved.endAt - (saved.total || 900) * 1000),
+        endAt: saved.endAt,
+        total: saved.total || 900
+      };
+      completeDelay(true);
+    }
+  })();
+
+  document.addEventListener("visibilitychange", function(){
+    if(!document.hidden && active) acquireWake();
   });
 
   /* ---------------- export / import ---------------- */
   function snapshot(){
     return {
       app: "pause-helper",
-      version: 1,
+      version: 2,
       updatedAt: new Date().toISOString(),
       checkins: checkins,
       records: records,
-      delays: delays
+      delays: delays,
+      sessions: sessions
     };
   }
 
@@ -705,7 +956,7 @@
     a.download = "pause-data-" + todayStr() + ".json";
     document.body.appendChild(a);
     a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); a.parentNode.removeChild(a); }, 1000);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); if(a.parentNode) a.parentNode.removeChild(a); }, 1000);
   });
 
   $("importBtn").addEventListener("click", function(){ $("importFile").click(); });
@@ -716,14 +967,15 @@
     reader.onload = function(){
       try{
         var data = JSON.parse(String(reader.result));
-        if(!data || (!data.checkins && !data.records)) throw new Error("格式不对");
+        if(!data || (!data.checkins && !data.records && !data.delays)) throw new Error("格式不对");
         if(!confirm("导入会用文件内容覆盖本机的打卡与记录，继续？")) return;
         checkins = Array.isArray(data.checkins) ? data.checkins : [];
         records = Array.isArray(data.records) ? data.records : [];
         delays = Array.isArray(data.delays) ? data.delays : [];
-        saveCheckins(); saveRecords(); saveDelays();
+        sessions = Array.isArray(data.sessions) ? data.sessions : [];
+        saveCheckins(); saveRecords(); saveDelays(); saveSessions();
         renderAll();
-        setStatus("已从文件导入：" + checkins.length + " 天打卡，" + records.length + " 条记录", "ok");
+        setStatus("已导入：" + checkins.length + " 天打卡，" + records.length + " 条记录，", "ok");
       }catch(err){
         setStatus("导入失败：" + err.message, "err");
       }
@@ -829,7 +1081,8 @@
         checkins = Array.isArray(data.checkins) ? data.checkins : [];
         records = Array.isArray(data.records) ? data.records : [];
         delays = Array.isArray(data.delays) ? data.delays : [];
-        saveCheckins(); saveRecords(); saveDelays();
+        sessions = Array.isArray(data.sessions) ? data.sessions : [];
+        saveCheckins(); saveRecords(); saveDelays(); saveSessions();
         renderAll();
         setDirty(false);
         setStatus("已恢复 · " + checkins.length + " 天打卡 / " + records.length + " 条记录", "ok");
@@ -852,9 +1105,8 @@
     $("synPath").value = c.path;
     $("synToken").value = c.token;
     $("synAuto").checked = c.auto;
-    if(c.token){ setStatus("已配置：" + c.owner + "/" + c.repo); }
+    if(c.token){ setStatus("已配置：" + c.owner + "/" + c.repo); $("saveHint").textContent = "已连到 " + c.owner + "/" + c.repo + "，点按钮即保存。"; }
     else { setStatus("还没填 token，数据只在本机。"); }
-    if(c.token){ $("saveHint").textContent = "已连到 " + c.owner + "/" + c.repo + "，点按钮即保存。"; }
   }
 
   $("synSave").addEventListener("click", function(){
@@ -876,6 +1128,7 @@
   $("synNow").addEventListener("click", function(){
     var c = getCfg();
     if(!c.token){
+      $("dataDetails").open = true;
       $("syncDetails").open = true;
       $("synToken").focus();
       setStatus("先在下面填 token，点「保存设置」，然后再点这里", "err");
@@ -899,7 +1152,7 @@
         if(k.indexOf("pause") === 0) used += (localStorage.getItem(k) || "").length;
       });
     }catch(e){}
-    return "本机已存：" + uniq(checkins).length + " 天打卡 / " + records.length + " 条记录 / " + delays.length + " 次延迟，约 " + (used/1024).toFixed(1) + " KB。";
+    return "本机已存：" + uniq(checkins).length + " 天打卡 / " + records.length + " 条记录 / " + delays.length + " 次完成，约 " + (used/1024).toFixed(1) + " KB。";
   }
 
   /* ---------------- boot ---------------- */
@@ -907,6 +1160,7 @@
     renderStats();
     renderHeat();
     renderRecords();
+    updateActiveBar();
     $("storeNote").textContent = describeStorage();
   }
 
@@ -914,7 +1168,5 @@
   renderAll();
 })();
 </script>
-
-<script defer src="https://apple-pc.github.io/macl/afd-float.js"></script>
 </body>
 </html>
