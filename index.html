@@ -114,6 +114,15 @@
   .chips{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0 0}
   .chips button{background:var(--chip);color:var(--muted);font-size:11.5px;padding:5px 9px;border-radius:99px;font-weight:500}
   .chips button:hover{background:var(--accent-soft);color:var(--accent)}
+  /* 记录维度：点选 */
+  .dim-block{margin:11px 0 0}
+  .dim-label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600}
+  .pick-row{display:flex;gap:6px;flex-wrap:wrap}
+  .pick{background:var(--chip);color:var(--muted);border:1px solid transparent;font-size:11.5px;padding:6px 11px;border-radius:99px;font-weight:600;font-family:inherit}
+  .pick:hover{background:var(--accent-soft);color:var(--accent)}
+  .pick.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .rec-tags{display:flex;gap:5px;flex-wrap:wrap;margin:2px 0 4px}
+  .rec-tag{font-size:10px;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 7px}
   .search-input{margin-top:18px}
   .records{margin-top:8px}
   .record{border-top:1px solid var(--line);padding:12px 0;font-size:13px;line-height:1.7;position:relative}
@@ -298,6 +307,55 @@
   .rec-done p{font-size:13.5px;line-height:1.85;color:#b6cec2;max-width:380px;margin:0 0 24px}
   .rec-done-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 
+  /* 恢复动画：故事字幕 / 人物 / 音乐开关 / 内嵌记录面板 */
+  .rec-story{
+    position:relative;z-index:2;pointer-events:none;text-align:center;
+    max-width:min(520px,86vw);margin:0 auto;
+  }
+  .rec-story-chapter{font-size:10.5px;letter-spacing:3px;color:#7fa595;text-transform:uppercase;margin-bottom:10px}
+  .rec-story-text{
+    font-size:clamp(16px,4vw,21px);line-height:1.9;color:#eef7f2;font-weight:500;letter-spacing:.3px;
+    text-shadow:0 2px 18px rgba(0,0,0,.65);min-height:2.6em;
+    transition:opacity .9s ease,transform .9s ease;
+  }
+  .rec-story-text.swap{opacity:0;transform:translateY(6px)}
+  .rec-story-foot{margin-top:14px;font-size:11px;color:#6f9384;letter-spacing:.4px}
+  .rec-music-btn{
+    pointer-events:auto;border:1px solid rgba(255,255,255,.2);background:rgba(8,20,16,.32);
+    color:#b6cec2;border-radius:99px;padding:7px 12px;font-size:11.5px;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  }
+  .rec-music-btn:hover{border-color:rgba(255,255,255,.42);color:#fff}
+  .rec-music-btn.off{color:#7f9d90;border-color:rgba(255,255,255,.13)}
+  .rec-form-panel{
+    position:absolute;inset:0;z-index:6;display:none;overflow:auto;
+    background:rgba(5,14,11,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    padding:22px 18px 36px;color:#eaf3ee;
+  }
+  .rec-form-panel.on{display:block}
+  .rec-form-inner{width:min(460px,100%);margin:0 auto;background:rgba(20,38,31,.9);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:20px 20px 22px}
+  .rec-form-inner h3{font-size:16px;margin:0 0 4px;color:#f3fbf7}
+  .rec-form-inner .rfi-sub{font-size:11.5px;color:#8fb0a3;margin:0 0 14px;line-height:1.7}
+  .rec-form-inner label{display:block;font-size:11.5px;color:#9fc4b4;margin:12px 0 5px;font-weight:600}
+  .rec-form-inner input{
+    width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13);
+    border-radius:10px;color:#eaf3ee;padding:10px 12px;font:inherit;font-size:13px;outline:none;
+  }
+  .rec-form-inner input:focus{border-color:#7fd6b0}
+  .rec-form-inner input::placeholder{color:#5d7a6d}
+  .rec-form-inner .pick{background:rgba(255,255,255,.05);color:#9fc4b4}
+  .rec-form-inner .pick:hover{background:rgba(127,214,176,.12);color:#7fd6b0}
+  .rec-form-inner .pick.on{background:#7fd6b0;color:#0b1b15;border-color:#7fd6b0}
+  .rec-form-inner .dim-label{color:#9fc4b4}
+  .rec-form-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+  .rec-form-msg{font-size:11.5px;color:#7fd6b0;text-align:center;margin-top:10px;min-height:1em}
+  .rec-toast{
+    position:absolute;left:50%;bottom:44px;transform:translateX(-50%) translateY(10px);z-index:5;
+    background:rgba(20,44,35,.92);border:1px solid rgba(127,214,176,.35);color:#cdeadd;
+    border-radius:99px;padding:9px 18px;font-size:12.5px;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;
+  }
+  .rec-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
   @media(max-width:520px){
     body{padding:14px 12px 36px}
     .card{padding:18px;border-radius:18px}
@@ -374,6 +432,15 @@
       <input id="plan" placeholder="例如：手机放远，起身洗脸，计时 15 分钟" required autocomplete="off" />
       <div class="chips" data-for="plan"></div>
 
+      <label>当时冲动有多强</label>
+      <div class="dim-block" data-dim="urge"><div class="pick-row"></div></div>
+
+      <label>当时和谁在一起</label>
+      <div class="dim-block" data-dim="company"><div class="pick-row"></div></div>
+
+      <label>事后感受</label>
+      <div class="dim-block" data-dim="after"><div class="pick-row"></div></div>
+
       <div class="row" style="margin-top:14px">
         <button type="submit" class="primary sm">保存记录</button>
         <button type="button" id="clearRecords" class="danger sm">清空全部记录</button>
@@ -406,7 +473,7 @@
 
   <section class="card">
     <details id="dataDetails">
-      <summary>数据与备份</summary>
+      <summary>数据与云端同步</summary>
       <div class="data-body">
         <div class="row">
           <button id="exportBtn" class="ghost sm">导出 JSON</button>
@@ -415,31 +482,11 @@
         </div>
         <p id="storeNote" class="fine"></p>
         <div class="row" style="margin-top:14px">
-          <button id="synNow" class="secondary sm">保存到仓库</button>
+          <button id="synNow" class="secondary sm">保存到云端</button>
+          <button id="synPull" class="ghost sm">从云端恢复</button>
           <span id="syncStatus" class="status"></span>
         </div>
-        <p id="saveHint" class="fine">可选：同步到自己的私有 GitHub 仓库，本机始终保留一份。</p>
-        <details id="syncDetails">
-          <summary class="sub-sum">仓库与 token 设置（只存在本机浏览器）</summary>
-          <div class="sync-box">
-            <label for="synOwner">账号</label>
-            <input id="synOwner" placeholder="apple-PC" autocomplete="off" />
-            <label for="synRepo">数据仓库（建议私有）</label>
-            <input id="synRepo" placeholder="pause-helper-data" autocomplete="off" />
-            <label for="synPath">文件路径</label>
-            <input id="synPath" placeholder="data/pause-data.json" autocomplete="off" />
-            <label for="synToken">Token（fine-grained，仅 Contents 读写）</label>
-            <input id="synToken" type="password" placeholder="github_pat_..." autocomplete="off" />
-            <label style="display:flex;align-items:center;gap:6px;font-weight:500;margin-top:6px">
-              <input type="checkbox" id="synAuto" style="width:auto" /> 改动后自动备份
-            </label>
-            <div class="row">
-              <button id="synSave" class="secondary sm">保存设置</button>
-              <button id="synPull" class="ghost sm">从仓库恢复</button>
-              <button id="synClear" class="danger sm">清除 token</button>
-            </div>
-          </div>
-        </details>
+        <p id="saveHint" class="fine">改动后自动同步到云端；本机始终保留一份。</p>
       </div>
     </details>
   </section>
@@ -524,17 +571,25 @@
   <div class="rec-ui">
     <div class="rec-top">
       <div class="rec-brand">恢复模式 · 10 分钟</div>
-      <button id="recClose" class="rec-leave" type="button">先离开</button>
+      <div class="row">
+        <button id="recMusic" class="rec-music-btn" type="button">♪ 音乐：开</button>
+        <button id="recClose" class="rec-leave" type="button">先离开</button>
+      </div>
     </div>
     <div class="rec-center">
       <div class="rec-kicker">没守住，不算全完了</div>
       <div id="recTimer" class="rec-timer">10:00</div>
-      <p id="recLine" class="rec-line">雨会停，念头也会。先安静十分钟，再回到原计划。</p>
+      <div class="rec-story">
+        <div id="recChapter" class="rec-story-chapter">序 · 雨落之前</div>
+        <div id="recStoryText" class="rec-story-text">雨还没落下来。你先坐一会儿，什么都不用决定。</div>
+        <div class="rec-story-foot">画面里的人会陪你走完这十分钟</div>
+      </div>
     </div>
     <div class="rec-bottom">
       <button id="recRecord" class="rec-ghost" type="button">记一条刚才的情况</button>
     </div>
   </div>
+  <div id="recToast" class="rec-toast">已记下，继续听雨。</div>
   <div id="recDone" class="rec-done hidden">
     <div class="rec-kicker">十分钟到了</div>
     <h2>回来就好。</h2>
@@ -542,6 +597,30 @@
     <div class="rec-done-actions">
       <button id="recDoneRecord" class="rec-primary" type="button">记一条记录</button>
       <button id="recDoneClose" class="rec-ghost" type="button">回到首页</button>
+    </div>
+  </div>
+  <div id="recFormPanel" class="rec-form-panel" role="dialog" aria-modal="true" aria-label="记录刚才的情况">
+    <div class="rec-form-inner">
+      <button id="recFormClose" class="rec-leave" type="button" style="float:right">关掉，继续听雨</button>
+      <h3>记一条刚才的情况</h3>
+      <p class="rfi-sub">记完直接留在这里，动画和音乐不会停。写一句就够。</p>
+      <label for="rfScene">当时在哪 / 在做什么</label>
+      <input id="rfScene" placeholder="例如：睡前躺床上刷手机" autocomplete="off" />
+      <label for="rfTrigger">当时是什么念头 / 情境</label>
+      <input id="rfTrigger" placeholder="例如：无聊、焦虑、刷到不想看的内容" autocomplete="off" />
+      <label for="rfPlan">下次怎么打断</label>
+      <input id="rfPlan" placeholder="例如：手机放远，起身洗脸" autocomplete="off" />
+      <label>当时冲动有多强</label>
+      <div class="dim-block" data-dim="urge"><div class="pick-row"></div></div>
+      <label>当时和谁在一起</label>
+      <div class="dim-block" data-dim="company"><div class="pick-row"></div></div>
+      <label>事后感受</label>
+      <div class="dim-block" data-dim="after"><div class="pick-row"></div></div>
+      <div class="rec-form-actions">
+        <button id="rfSave" class="rec-primary" type="button">保存记录</button>
+        <button id="rfSkip" class="rec-ghost" type="button">先不记</button>
+      </div>
+      <div id="rfMsg" class="rec-form-msg"></div>
     </div>
   </div>
 </div>
@@ -558,7 +637,6 @@
   var K_REC   = "pauseRecords";
   var K_DELAY = "pauseDelays";
   var K_TIMER = "pauseTimer";
-  var K_SYNC  = "pauseSync";
   var K_THEME = "pauseTheme";
   var K_SESS  = "pauseSessions";
   var K_RECOVERY = "pauseRecovery";
@@ -596,7 +674,7 @@
   function setDirty(v){
     dirty = v;
     var btn = $("synNow");
-    if(btn) btn.textContent = v ? "保存到仓库（有改动）" : "保存到仓库";
+    if(btn) btn.textContent = v ? "保存到云端（有改动）" : "保存到云端";
   }
   function markDirty(){ setDirty(true); }
 
@@ -682,10 +760,42 @@
   var searchEl = $("search");
 
   var PRESETS = {
-    scene: ["睡前躺床上", "刚醒赖床", "一个人待着", "刷手机时", "洗澡后", "压力大加班后"],
-    trigger: ["无聊", "焦虑", "孤独", "累了想放松", "刷到擦边内容", "被事情打击"],
-    plan: ["手机放客厅", "起身洗脸", "计时15分钟", "出门走一圈", "找人聊两句", "做20个深蹲"]
+    scene: ["睡前躺床上", "半夜醒来", "一个人待着", "刷手机时", "洗澡后独处", "压力大加班后", "周末无聊", "刚吵完架"],
+    trigger: ["无聊没事做", "焦虑心慌", "孤独想找刺激", "累了想放松", "刷到擦边内容", "被否定被打击", "想逃离当下", "报复性熬夜"],
+    plan: ["手机放客厅", "起身洗脸", "计时15分钟", "出门走一圈", "找人聊两句", "做20个深蹲", "换到公共区域", "坐下深呼吸"]
   };
+
+  var DIMS = {
+    urge: ["很轻", "有点强", "强", "非常强"],
+    company: ["一个人", "家人", "朋友", "同学同事", "公共场合"],
+    after: ["松了口气", "有点后悔", "很自责", "没什么感觉"]
+  };
+  var dimState = { urge: "", company: "", after: "" };
+  var rfDimState = { urge: "", company: "", after: "" };
+
+  function setupDimPickers(root, state){
+    Array.prototype.forEach.call(root.querySelectorAll(".dim-block"), function(block){
+      var key = block.getAttribute("data-dim");
+      var row = block.querySelector(".pick-row");
+      (DIMS[key] || []).forEach(function(txt){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "pick"; b.textContent = txt;
+        b.addEventListener("click", function(){
+          var on = state[key] === txt;
+          state[key] = on ? "" : txt;
+          Array.prototype.forEach.call(row.querySelectorAll(".pick"), function(x){ x.classList.remove("on"); });
+          if(!on) b.classList.add("on");
+        });
+        row.appendChild(b);
+      });
+    });
+  }
+  function resetDimPickers(root, state){
+    Object.keys(state).forEach(function(k){ state[k] = ""; });
+    Array.prototype.forEach.call(root.querySelectorAll(".pick"), function(x){ x.classList.remove("on"); });
+  }
+  setupDimPickers($("recordsCard"), dimState);
+  setupDimPickers($("recFormPanel"), rfDimState);
 
   Object.keys(PRESETS).forEach(function(k){
     var dl = document.getElementById("dl" + k.charAt(0).toUpperCase() + k.slice(1));
@@ -715,7 +825,8 @@
     var kw = (searchEl.value || "").trim().toLowerCase();
     var list = records.slice().reverse().filter(function(r){
       if(!kw) return true;
-      return ((r.scene||"") + " " + (r.trigger||"") + " " + (r.plan||"")).toLowerCase().indexOf(kw) !== -1;
+      return ((r.scene||"") + " " + (r.trigger||"") + " " + (r.plan||"") + " " +
+        (r.urge||"") + " " + (r.company||"") + " " + (r.after||"")).toLowerCase().indexOf(kw) !== -1;
     });
     recordsEl.innerHTML = "";
     if(list.length === 0){
@@ -753,8 +864,20 @@
       line3.innerHTML = '<span class="k">下次打断：</span>';
       line3.appendChild(document.createTextNode(item.plan));
 
+      var tags = document.createElement("div");
+      tags.className = "rec-tags";
+      [["冲动", item.urge], ["和谁", item.company], ["事后", item.after]].forEach(function(pair){
+        if(pair[1]){
+          var t = document.createElement("span");
+          t.className = "rec-tag";
+          t.textContent = pair[0] + "·" + pair[1];
+          tags.appendChild(t);
+        }
+      });
+
       div.appendChild(del);
       div.appendChild(meta);
+      if(tags.children.length) div.appendChild(tags);
       div.appendChild(line1);
       div.appendChild(line2);
       div.appendChild(line3);
@@ -762,11 +885,13 @@
     });
   }
 
-  function pushRecord(scene, trigger, plan){
+  function pushRecord(scene, trigger, plan, dims){
+    dims = dims || {};
     records.push({
       id: String(Date.now()) + Math.random().toString(16).slice(2),
       time: new Date().toLocaleString(),
-      scene: scene, trigger: trigger, plan: plan
+      scene: scene, trigger: trigger, plan: plan,
+      urge: dims.urge || "", company: dims.company || "", after: dims.after || ""
     });
     saveRecords();
     renderRecords();
@@ -777,8 +902,9 @@
     e.preventDefault();
     var scene = sceneEl.value.trim(), trigger = triggerEl.value.trim(), plan = planEl.value.trim();
     if(!scene || !trigger || !plan) return;
-    pushRecord(scene, trigger, plan);
+    pushRecord(scene, trigger, plan, dimState);
     $("recordForm").reset();
+    resetDimPickers($("recordsCard"), dimState);
   });
 
   searchEl.addEventListener("input", renderRecords);
@@ -1194,9 +1320,84 @@
   /* ---------------- recovery animation (没守住) ---------------- */
   var REC_TOTAL = 10 * 60 * 1000;
   var recActive = false, recEndAt = 0, recRaf = null, recTick = null, recLast = 0;
+  var recFinished = false;
   var recCanvas = $("recoveryCanvas"), recCtx = recCanvas ? recCanvas.getContext("2d") : null;
   var recW = 0, recH = 0, recDrops = [], recRipples = [], recSpawn = 0;
   var recReduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  /* 故事：按进度推进的字幕；人物随进度从远到近、逐渐停下 */
+  var REC_STORY = [
+    { at: 0.00, ch: "序 · 雨落之前", text: "雨还没落下来。你先坐一会儿，什么都不用决定。" },
+    { at: 0.12, ch: "一 · 有个人走来", text: "画面里有个人，撑着伞，慢慢走向水边。他也不急。" },
+    { at: 0.28, ch: "二 · 雨落", text: "雨开始下了。念头像水面的涟漪，会起来，也会散开。" },
+    { at: 0.44, ch: "三 · 坐下", text: "他坐下了。你也只是坐着，不用对自己说什么。" },
+    { at: 0.60, ch: "四 · 并肩", text: "你不是一个人。这十分钟，他陪你一起等雨停。" },
+    { at: 0.76, ch: "五 · 光", text: "天边亮了一点。难熬的时候，也会一点点过去。" },
+    { at: 0.90, ch: "尾声 · 回去", text: "快好了。等这段结束，回到原计划就好。" }
+  ];
+  var recStoryIdx = -1;
+
+  /* 背景音乐：Web Audio 现场合成的舒缓雨夜音景（无外部资源，离线可用） */
+  var recMusicOn = true, recMusicCtx = null, recMusicNodes = [], recMusicTimer = null;
+
+  function recAudioInit(){
+    if(recMusicCtx) return;
+    try{
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if(!Ctx) return;
+      recMusicCtx = new Ctx();
+    }catch(e){ recMusicCtx = null; }
+  }
+  function recNote(freq, start, dur, vol, type){
+    if(!recMusicCtx) return;
+    var o = recMusicCtx.createOscillator(), g = recMusicCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(vol, start + Math.min(1.2, dur/3));
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    o.connect(g); g.connect(recMusicCtx.destination);
+    o.start(start); o.stop(start + dur + 0.05);
+    recMusicNodes.push(o);
+  }
+  function recPlayChord(){
+    if(!recMusicCtx || !recMusicOn) return;
+    if(recMusicCtx.state === "suspended") recMusicCtx.resume().catch(function(){});
+    var t = recMusicCtx.currentTime + 0.05;
+    var prog = [
+      [174.61, 220.00, 261.63],
+      [196.00, 246.94, 293.66],
+      [164.81, 207.65, 246.94],
+      [146.83, 185.00, 220.00]
+    ];
+    var chord = prog[Math.floor(Math.random() * prog.length)];
+    chord.forEach(function(f, i){
+      recNote(f, t + i * 0.6, 6.5, 0.045, "sine");
+      recNote(f * 2, t + i * 0.6 + 0.1, 5.5, 0.012, "triangle");
+    });
+    recNote(chord[0] / 2, t, 7, 0.03, "sine");
+  }
+  function recStartMusic(){
+    recAudioInit();
+    if(!recMusicCtx) return;
+    if(recMusicCtx.state === "suspended") recMusicCtx.resume().catch(function(){});
+    recStopMusic();
+    if(recMusicTimer) clearInterval(recMusicTimer);
+    recPlayChord();
+    recMusicTimer = setInterval(recPlayChord, 7000);
+  }
+  function recStopMusic(){
+    if(recMusicTimer){ clearInterval(recMusicTimer); recMusicTimer = null; }
+    if(recMusicNodes.length){
+      var nodes = recMusicNodes.slice(); recMusicNodes = [];
+      nodes.forEach(function(o){ try{ o.stop(); }catch(e){} try{ o.disconnect(); }catch(e){} });
+    }
+  }
+  function syncRecMusicBtn(){
+    var b = $("recMusic");
+    if(!b) return;
+    b.textContent = recMusicOn ? "♪ 音乐：开" : "♪ 音乐：关";
+    b.classList.toggle("off", !recMusicOn);
+  }
 
   function resizeRec(){
     if(!recCtx) return;
@@ -1222,12 +1423,20 @@
     var el = $("recTimer");
     if(el) el.textContent = fmtTime(sec);
     var p = 1 - Math.max(0, Math.min(1, sec / 600));
-    var line;
-    if(p < 0.34) line = "先什么都不做，只是坐着，让呼吸慢下来。";
-    else if(p < 0.7) line = "冲动像雨，会落下来，也会停。你不用现在做决定。";
-    else line = "快过去了。等这一段结束，回到原计划就好。";
-    var ln = $("recLine");
-    if(ln) ln.textContent = line;
+    var idx = 0;
+    for(var i = 0; i < REC_STORY.length; i++){ if(p >= REC_STORY[i].at) idx = i; }
+    if(idx !== recStoryIdx){
+      recStoryIdx = idx;
+      var ch = $("recChapter"), tx = $("recStoryText");
+      if(ch) ch.textContent = REC_STORY[idx].ch;
+      if(tx){
+        tx.classList.add("swap");
+        setTimeout(function(){
+          tx.textContent = REC_STORY[idx].text;
+          tx.classList.remove("swap");
+        }, 420);
+      }
+    }
   }
   function recTickFn(){
     if(!recActive) return;
@@ -1239,16 +1448,21 @@
   }
   function startRecovery(){
     recActive = true;
+    recFinished = false;
     recEndAt = Date.now() + REC_TOTAL;
+    recStoryIdx = -1;
     try{ localStorage.setItem(K_RECOVERY, JSON.stringify({ endAt: recEndAt, total: REC_TOTAL })); }catch(e){}
     $("recDone").classList.add("hidden");
+    $("recFormPanel").classList.remove("on");
     $("recovery").classList.add("on");
     resizeRec();
     recSetText(600);
+    syncRecMusicBtn();
     document.title = "10:00 · 恢复中";
     if(recTick) clearInterval(recTick);
     recTick = setInterval(recTickFn, 250);
     if(!recRaf){ recLast = 0; recRaf = requestAnimationFrame(recFrame); }
+    if(recMusicOn) recStartMusic();
   }
   function stopRecoveryLoop(){
     if(recRaf){ cancelAnimationFrame(recRaf); recRaf = null; }
@@ -1256,32 +1470,54 @@
   }
   function closeRecovery(){
     recActive = false;
+    recFinished = false;
     stopRecoveryLoop();
+    recStopMusic();
     try{ localStorage.removeItem(K_RECOVERY); }catch(e){}
     $("recovery").classList.remove("on");
     $("recDone").classList.add("hidden");
+    $("recFormPanel").classList.remove("on");
     document.title = "暂停助手";
   }
   function finishRecovery(){
     if(!recActive) return;
     recActive = false;
+    recFinished = true;
     if(recTick){ clearInterval(recTick); recTick = null; }
+    recStopMusic();
     try{ localStorage.removeItem(K_RECOVERY); }catch(e){}
     recSetText(0);
     document.title = "暂停助手";
     $("recDone").classList.remove("hidden");
   }
+  function openRecForm(){
+    var panel = $("recFormPanel");
+    panel.classList.add("on");
+    $("rfMsg").textContent = "";
+    $("recDone").classList.add("hidden");
+    resetDimPickers(panel, rfDimState);
+    $("rfScene").value = ""; $("rfTrigger").value = ""; $("rfPlan").value = "";
+    try{ $("rfScene").focus({ preventScroll: true }); }catch(e){ try{ $("rfScene").focus(); }catch(_e){} }
+  }
+  function closeRecForm(){
+    $("recFormPanel").classList.remove("on");
+    if(recFinished){ $("recDone").classList.remove("hidden"); }
+  }
+  function saveRecForm(){
+    var scene = $("rfScene").value.trim(), trigger = $("rfTrigger").value.trim(), plan = $("rfPlan").value.trim();
+    if(!scene && !trigger && !plan){
+      $("rfMsg").textContent = "写一句就好，至少填一项。";
+      return;
+    }
+    pushRecord(scene || "—", trigger || "—", plan || "—", rfDimState);
+    $("rfMsg").textContent = "已记下。";
+    var toast = $("recToast");
+    toast.classList.add("show");
+    setTimeout(function(){ toast.classList.remove("show"); }, 2200);
+    closeRecForm();
+  }
   function recToRecord(){
-    closeRecovery();
-    var card = $("recordsCard");
-    try{ card.scrollIntoView({ behavior: "smooth", block: "start" }); }catch(e){ try{ card.scrollIntoView(); }catch(_e){} }
-    setTimeout(function(){
-      try{
-        var r = card.getBoundingClientRect();
-        if(r.top < -20 || r.top > window.innerHeight * 0.5){ card.scrollIntoView({ block: "start" }); }
-      }catch(e){}
-      try{ sceneEl.focus({ preventScroll: true }); }catch(e){ try{ sceneEl.focus(); }catch(_e){} }
-    }, 360);
+    openRecForm();
   }
   function recFrame(now){
     if(!$("recovery").classList.contains("on")){ recRaf = null; return; }
@@ -1291,6 +1527,76 @@
     drawRec(dt, now);
     recRaf = requestAnimationFrame(recFrame);
   }
+  function drawRecPerson(ctx, W, H, horizon, p, now){
+    if(p < 0.05) return;
+    var appear = Math.min(1, (p - 0.05) / 0.1);
+    var walk = Math.min(1, Math.max(0, (p - 0.06) / 0.30));
+    var x = W * (0.80 - 0.42 * walk);
+    var scale = (Math.min(W, H) / 620) * (0.72 + 0.42 * walk);
+    var sitting = p >= 0.44;
+    var umbrella = p < 0.52;
+    var groundY = horizon + 10;
+
+    ctx.save();
+    ctx.globalAlpha = appear * 0.95;
+    ctx.translate(x, groundY);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = "#08130f";
+    ctx.strokeStyle = "#08130f";
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    if(!sitting){
+      var stride = recReduce ? 0 : Math.sin(now * 0.004) * 5 * (1 - walk);
+      ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(-2, -34); ctx.lineTo(-4 + stride, 0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(2, -34); ctx.lineTo(5 - stride, 0); ctx.stroke();
+      ctx.lineWidth = 15;
+      ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(-2, -70); ctx.stroke();
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(-2, -66); ctx.lineTo(-12, -38); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-2, -66); ctx.lineTo(10, -40); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-2, -82, 10, 0, Math.PI * 2); ctx.fill();
+      if(umbrella){
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(10, -40); ctx.lineTo(12, -104); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-14, -104);
+        ctx.quadraticCurveTo(12, -134, 38, -104);
+        ctx.quadraticCurveTo(12, -113, -14, -104);
+        ctx.fill();
+      }
+    } else {
+      var seatY = -20;
+      ctx.lineWidth = 16;
+      ctx.beginPath(); ctx.moveTo(0, seatY); ctx.lineTo(-4, -56); ctx.stroke();
+      ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(0, seatY + 2); ctx.lineTo(24, -2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, seatY + 2); ctx.lineTo(16, -8); ctx.stroke();
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(-4, -52); ctx.lineTo(14, -20); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-4, -68, 10, 0, Math.PI * 2); ctx.fill();
+      if(umbrella){
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(14, -20); ctx.lineTo(16, -92); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-10, -92);
+        ctx.quadraticCurveTo(16, -120, 42, -92);
+        ctx.quadraticCurveTo(16, -101, -10, -92);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = appear * 0.16;
+    ctx.fillStyle = "#0a1712";
+    ctx.beginPath();
+    ctx.ellipse(x, groundY + 20, 26 * scale, 4 * scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function drawRec(dt, now){
     if(!recCtx || !recW) return;
     var ctx = recCtx, W = recW, H = recH;
@@ -1382,13 +1688,25 @@
       ctx.strokeStyle = "rgba(200,232,225," + (d.a * rain).toFixed(3) + ")";
       ctx.stroke();
     }
+
+    /* 人物：撑伞走来 → 坐下 → 雨停收伞 */
+    drawRecPerson(ctx, W, H, horizon, progress, now);
   }
 
   $("recoveryBtn").addEventListener("click", startRecovery);
   $("recClose").addEventListener("click", closeRecovery);
   $("recDoneClose").addEventListener("click", closeRecovery);
-  $("recRecord").addEventListener("click", recToRecord);
-  $("recDoneRecord").addEventListener("click", recToRecord);
+  $("recRecord").addEventListener("click", openRecForm);
+  $("recDoneRecord").addEventListener("click", openRecForm);
+  $("recFormClose").addEventListener("click", closeRecForm);
+  $("rfSkip").addEventListener("click", closeRecForm);
+  $("rfSave").addEventListener("click", saveRecForm);
+  $("recMusic").addEventListener("click", function(){
+    recMusicOn = !recMusicOn;
+    syncRecMusicBtn();
+    if(recMusicOn && recActive) recStartMusic();
+    else recStopMusic();
+  });
   window.addEventListener("resize", function(){
     if($("recovery").classList.contains("on")) resizeRec();
   });
@@ -1398,16 +1716,25 @@
     if(!saved || !saved.endAt) return;
     if(saved.endAt > Date.now()){
       recActive = true;
+      recFinished = false;
+      recStoryIdx = -1;
       recEndAt = saved.endAt;
       $("recDone").classList.add("hidden");
       $("recovery").classList.add("on");
       resizeRec();
       var sec = Math.ceil((saved.endAt - Date.now()) / 1000);
       recSetText(sec);
+      syncRecMusicBtn();
       document.title = fmtTime(sec) + " · 恢复中";
       if(recTick) clearInterval(recTick);
       recTick = setInterval(recTickFn, 250);
       if(!recRaf){ recLast = 0; recRaf = requestAnimationFrame(recFrame); }
+      /* 自动播放会被浏览器拦截，等首次交互再起音乐 */
+      var resumeOnce = function(){
+        document.removeEventListener("pointerdown", resumeOnce);
+        if(recMusicOn && recActive) recStartMusic();
+      };
+      document.addEventListener("pointerdown", resumeOnce);
     } else {
       try{ localStorage.removeItem(K_RECOVERY); }catch(e){}
     }
@@ -1424,6 +1751,28 @@
       delays: delays,
       sessions: sessions
     };
+  }
+
+  /* 数据对比：判断本机与云端是否一致，用于覆盖前的防丢失检查 */
+  function fp(d){
+    return [
+      JSON.stringify((d && d.checkins)  || []),
+      JSON.stringify((d && d.records)   || []),
+      JSON.stringify((d && d.delays)    || []),
+      JSON.stringify((d && d.sessions)  || [])
+    ].join("|");
+  }
+  function hasLocalData(){
+    return (checkins.length + records.length + delays.length + sessions.length) > 0;
+  }
+  function diffSummary(remote){
+    var local = snapshot(), out = [];
+    var pairs = [["checkins","打卡"],["records","记录"],["delays","延迟"],["sessions","专注"]];
+    pairs.forEach(function(p){
+      var lc = (local[p[0]] || []).length, rc = ((remote && remote[p[0]]) || []).length;
+      if(lc !== rc) out.push(p[1] + "（本机 " + lc + " / 云端 " + rc + "）");
+    });
+    return out.length ? out.join("、") : "内容不同";
   }
 
   $("exportBtn").addEventListener("click", function(){
@@ -1461,106 +1810,99 @@
     reader.readAsText(file);
   });
 
-  /* ---------------- sync to private repo ---------------- */
-  function getCfg(){
-    var c = readJSON(K_SYNC, {});
-    return {
-      owner: c.owner || "apple-PC",
-      repo: c.repo || "pause-helper-data",
-      path: c.path || "data/pause-data.json",
-      branch: c.branch || "main",
-      token: c.token || "",
-      auto: c.auto === undefined ? true : !!c.auto
-    };
+  /* ---------------- Supabase 云端同步 ----------------
+     URL 与 anon key 内置于代码，不在界面暴露。
+     anon key 是公开密钥（设计上可放前端）；数据隔离靠 RLS 策略。
+  */
+  var SB_URL = "https://qweaqlngcodrbefiwgda.supabase.co";  // pause-helper 项目
+  var SB_ANON = "sb_publishable_n8Gt_-8HSbELoKZvQzW61w_CwNfutsl"; // publishable key（可放前端）
+  var SB_TABLE = "pause_data";     // 数据表
+  var SB_ROW = "default";          // 单行快照的 id
+
+  function sbReady(){ return !!(SB_URL && SB_ANON); }
+  function sbBase(){
+    return SB_URL.replace(/\/+$/, "") + "/rest/v1/" + SB_TABLE;
   }
-  function setCfg(patch){
-    var c = getCfg();
-    Object.keys(patch).forEach(function(k){ c[k] = patch[k]; });
-    writeJSON(K_SYNC, c);
+  function sbHeaders(extra){
+    var h = {
+      "apikey": SB_ANON,
+      "Authorization": "Bearer " + SB_ANON
+    };
+    if(extra) Object.keys(extra).forEach(function(k){ h[k] = extra[k]; });
+    return h;
   }
   function setStatus(msg, kind){
     var el = $("syncStatus");
+    if(!el) return;
     el.textContent = msg || "";
     el.className = "status" + (kind ? " " + kind : "");
   }
-  function b64encode(str){
-    var bytes = new TextEncoder().encode(str);
-    var bin = "";
-    for(var i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
-    return btoa(bin);
-  }
-  function b64decode(b64){
-    var bin = atob(String(b64).replace(/\s/g,""));
-    var bytes = new Uint8Array(bin.length);
-    for(var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
-    return new TextDecoder().decode(bytes);
-  }
-  function apiUrl(cfg){
-    return "https://api.github.com/repos/" + cfg.owner + "/" + cfg.repo + "/contents/" + cfg.path;
-  }
-  function ghHeaders(cfg){
-    return { "Authorization": "Bearer " + cfg.token, "Accept": "application/vnd.github+json" };
+
+  function applyRemoteData(data){
+    checkins = Array.isArray(data.checkins) ? data.checkins : [];
+    records  = Array.isArray(data.records)  ? data.records  : [];
+    delays   = Array.isArray(data.delays)   ? data.delays   : [];
+    sessions = Array.isArray(data.sessions) ? data.sessions : [];
+    saveCheckins(); saveRecords(); saveDelays(); saveSessions();
+    renderAll();
   }
 
   var syncing = false;
-  function pushToRepo(silent){
-    var cfg = getCfg();
-    if(!cfg.token){ if(!silent) setStatus("先填 token 并保存设置", "err"); return; }
+  function pushToCloud(silent){
+    if(!sbReady()){ if(!silent) setStatus("云端未配置", "err"); return; }
     if(syncing) return;
     syncing = true;
-    if(!silent) setStatus("正在备份…");
-    var content = JSON.stringify(snapshot(), null, 2);
-    fetch(apiUrl(cfg) + "?ref=" + encodeURIComponent(cfg.branch), { headers: ghHeaders(cfg) })
-      .then(function(r){
-        if(r.status === 404) return null;
-        if(r.status === 401 || r.status === 403) throw new Error("token 无效或没有该仓库权限（" + r.status + "）");
-        if(!r.ok) throw new Error("读取失败 HTTP " + r.status);
-        return r.json();
-      })
-      .then(function(exist){
-        var body = { message: "backup " + new Date().toISOString(), content: b64encode(content), branch: cfg.branch };
-        if(exist && exist.sha) body.sha = exist.sha;
-        return fetch(apiUrl(cfg), {
-          method: "PUT",
-          headers: Object.assign({ "Content-Type": "application/json" }, ghHeaders(cfg)),
-          body: JSON.stringify(body)
-        });
-      })
-      .then(function(res){
-        if(!res.ok){
-          return res.json().then(function(j){ throw new Error(j.message || ("写入失败 HTTP " + res.status)); });
-        }
-        setStatus("已保存 · " + new Date().toLocaleTimeString(), "ok");
-        setDirty(false);
-        var cc = getCfg();
-        $("saveHint").textContent = "上次保存：" + new Date().toLocaleString() + " ｜ " + cc.owner + "/" + cc.repo + "/" + cc.path;
-      })
-      .catch(function(err){
-        setStatus("备份失败：" + err.message, "err");
-      })
-      .then(function(){ syncing = false; });
+    if(!silent) setStatus("正在保存…");
+    var payload = { id: SB_ROW, data: snapshot(), updated_at: new Date().toISOString() };
+    fetch(sbBase(), {
+      method: "POST",
+      headers: sbHeaders({ "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" }),
+      body: JSON.stringify([payload])
+    })
+    .then(function(res){
+      if(!res.ok) return res.text().then(function(t){ throw new Error("HTTP " + res.status + " " + (t || "").slice(0, 120)); });
+      setStatus("已保存 · " + new Date().toLocaleTimeString(), "ok");
+      setDirty(false);
+      $("saveHint").textContent = "上次保存：" + new Date().toLocaleString() + " · 已同步到 Supabase";
+    })
+    .catch(function(err){ setStatus("保存失败：" + err.message, "err"); })
+    .then(function(){ syncing = false; });
   }
 
-  function pullFromRepo(){
-    var cfg = getCfg();
-    if(!cfg.token){ setStatus("先填 token 并保存设置", "err"); return; }
+  function pullFromCloud(){
+    if(!sbReady()){ setStatus("云端未配置", "err"); return; }
     setStatus("正在读取…");
-    fetch(apiUrl(cfg) + "?ref=" + encodeURIComponent(cfg.branch), { headers: ghHeaders(cfg) })
-      .then(function(r){
-        if(r.status === 404) throw new Error("仓库或文件不存在");
-        if(r.status === 401 || r.status === 403) throw new Error("token 无效或没有该仓库权限（" + r.status + "）");
-        if(!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
+    fetch(sbBase() + "?id=eq." + encodeURIComponent(SB_ROW) + "&select=data,updated_at", { headers: sbHeaders() })
+      .then(function(res){
+        if(!res.ok) return res.text().then(function(t){ throw new Error("HTTP " + res.status + " " + (t || "").slice(0, 120)); });
+        return res.json();
       })
-      .then(function(json){
-        var data = JSON.parse(b64decode(json.content));
-        if(!confirm("会用仓库里 " + (data.updatedAt || "未知时间") + " 的数据覆盖本机，继续？")){ setStatus("已取消"); return; }
-        checkins = Array.isArray(data.checkins) ? data.checkins : [];
-        records = Array.isArray(data.records) ? data.records : [];
-        delays = Array.isArray(data.delays) ? data.delays : [];
-        sessions = Array.isArray(data.sessions) ? data.sessions : [];
-        saveCheckins(); saveRecords(); saveDelays(); saveSessions();
-        renderAll();
+      .then(function(rows){
+        if(!Array.isArray(rows) || !rows.length){ setStatus("云端还没有数据", "err"); return; }
+        var data = rows[0].data || {};
+        var when = rows[0].updated_at || "未知时间";
+
+        // 防丢失：本机有未上传改动，或本机数据与云端不一致时，先确认
+        var localSnap = snapshot();
+        var localChanged = dirty;
+        var differs = fp(localSnap) !== fp(data);
+        var sum = diffSummary(data);
+        var tip;
+        if(localChanged && differs){
+          tip = "本机有尚未上传到云端的改动，且本机数据与云端不一致（" + sum + "）。\n\n" +
+                "直接恢复会用云端数据覆盖本机，这些改动会丢失。\n" +
+                "建议先点「保存到云端」把本机数据上传，再考虑恢复。\n\n" +
+                "仍要用云端覆盖本机吗？";
+        } else if(differs){
+          tip = "本机数据与云端不一致（" + sum + "）。\n\n" +
+                "恢复会用云端 " + when + " 的数据覆盖本机。\n" +
+                "如果本机数据还没上传，覆盖后会丢失。继续吗？";
+        } else {
+          tip = "会用云端 " + when + " 的数据覆盖本机，继续？";
+        }
+        if(!confirm(tip)){ setStatus("已取消，本机数据未改动"); return; }
+
+        applyRemoteData(data);
         setDirty(false);
         setStatus("已恢复 · " + checkins.length + " 天打卡 / " + records.length + " 条记录", "ok");
       })
@@ -1569,57 +1911,54 @@
 
   var syncTimer = null;
   function scheduleSync(){
-    var cfg = getCfg();
-    if(!cfg.auto || !cfg.token) return;
+    if(!sbReady()) return;
     if(syncTimer) clearTimeout(syncTimer);
-    syncTimer = setTimeout(function(){ pushToRepo(true); }, 2500);
+    syncTimer = setTimeout(function(){ pushToCloud(true); }, 2500);
   }
 
-  function fillCfgUI(){
-    var c = getCfg();
-    $("synOwner").value = c.owner;
-    $("synRepo").value = c.repo;
-    $("synPath").value = c.path;
-    $("synToken").value = c.token;
-    $("synAuto").checked = c.auto;
-    if(c.token){ setStatus("已配置：" + c.owner + "/" + c.repo); $("saveHint").textContent = "已连到 " + c.owner + "/" + c.repo + "，点按钮即保存。"; }
-    else { setStatus("还没填 token，数据只在本机。"); }
-  }
+  $("synNow").addEventListener("click", function(){ pushToCloud(false); });
+  $("synPull").addEventListener("click", pullFromCloud);
 
-  $("synSave").addEventListener("click", function(){
-    setCfg({
-      owner: $("synOwner").value.trim() || "apple-PC",
-      repo: $("synRepo").value.trim() || "pause-helper-data",
-      path: $("synPath").value.trim() || "data/pause-data.json",
-      token: $("synToken").value.trim(),
-      auto: $("synAuto").checked
-    });
-    setStatus("设置已保存在本机浏览器", "ok");
-    $("storeNote").textContent = describeStorage();
-    var c = getCfg();
-    if(c.token){
-      $("saveHint").textContent = "已连到 " + c.owner + "/" + c.repo + "，点上面按钮即保存。";
-      pushToRepo(false);
-    }
-  });
-  $("synNow").addEventListener("click", function(){
-    var c = getCfg();
-    if(!c.token){
-      $("dataDetails").open = true;
-      $("syncDetails").open = true;
-      $("synToken").focus();
-      setStatus("先在下面填 token，点「保存设置」，然后再点这里", "err");
+  /* 启动时：云端已配置则自动拉取一次最新数据（本机数据做兜底） */
+  function bootCloud(){
+    if(!sbReady()){
+      setStatus("云端未配置，数据只在本机");
+      $("saveHint").textContent = "数据保存在本机浏览器；配置云端后可跨设备同步。";
       return;
     }
-    pushToRepo(false);
-  });
-  $("synPull").addEventListener("click", pullFromRepo);
-  $("synClear").addEventListener("click", function(){
-    setCfg({ token: "", auto: false });
-    $("synToken").value = "";
-    $("synAuto").checked = false;
-    setStatus("token 已清除");
-  });
+    setStatus("正在连接云端…");
+    fetch(sbBase() + "?id=eq." + encodeURIComponent(SB_ROW) + "&select=data,updated_at", { headers: sbHeaders() })
+      .then(function(res){ if(!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+      .then(function(rows){
+        if(Array.isArray(rows) && rows.length && rows[0].data){
+          var remote = rows[0].data;
+          if(!hasLocalData()){
+            // 本机为空：安全套用云端
+            applyRemoteData(remote);
+            setDirty(false);
+            setStatus("已从云端同步 · " + new Date().toLocaleTimeString(), "ok");
+            $("saveHint").textContent = "已连到 Supabase，改动后自动同步。";
+          } else if(fp(snapshot()) === fp(remote)){
+            // 本机与云端一致：无需改动
+            setDirty(false);
+            setStatus("本机与云端一致 · " + new Date().toLocaleTimeString(), "ok");
+            $("saveHint").textContent = "已连到 Supabase，改动后自动同步。";
+          } else {
+            // 本机有数据且与云端不同：绝不自动覆盖，保留本机并提示手动处理
+            setStatus("本机与云端不一致，已保留本机数据", "err");
+            $("saveHint").textContent = "本机与云端数据不同（" + diffSummary(remote) +
+              "）。为避免丢失，未自动覆盖。请点「保存到云端」上传本机数据，或点「从云端恢复」用云端覆盖。";
+          }
+        } else {
+          setStatus("云端为空 · 本机数据可保存上去", "ok");
+          $("saveHint").textContent = "已连到 Supabase · 点「保存到云端」上传本机数据。";
+        }
+      })
+      .catch(function(err){
+        setStatus("云端连接失败：" + err.message, "err");
+        $("saveHint").textContent = "暂用本机数据，稍后可重试。";
+      });
+  }
 
   /* ---------------- storage info ---------------- */
   function describeStorage(){
@@ -1641,8 +1980,8 @@
     $("storeNote").textContent = describeStorage();
   }
 
-  fillCfgUI();
   renderAll();
+  bootCloud();
 })();
 </script>
 </body>
