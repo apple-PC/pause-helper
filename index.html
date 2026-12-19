@@ -248,6 +248,56 @@
   .quick-form input::placeholder{color:#5d7a6d}
   .quick-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 
+
+  /* ── 没守住：10 分钟恢复动画 ── */
+  .recovery-lead{font-size:13px;color:var(--muted);line-height:1.85;margin:0}
+  .recovery{
+    position:fixed;inset:0;z-index:90;display:none;overflow:hidden;background:#07110f;color:#eaf3ee;
+    color-scheme:dark;
+  }
+  .recovery.on{display:block}
+  #recoveryCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .rec-ui{
+    position:relative;z-index:2;height:100%;max-width:760px;margin:0 auto;
+    display:flex;flex-direction:column;justify-content:space-between;
+    padding:22px 20px 30px;pointer-events:none;
+  }
+  .rec-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .rec-brand{font-size:11px;letter-spacing:2.4px;color:#a9c9bc;font-weight:600}
+  .rec-leave{
+    pointer-events:auto;border:1px solid rgba(255,255,255,.2);background:rgba(8,20,16,.32);
+    color:#c2d8cd;border-radius:99px;padding:7px 13px;font-size:12px;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  }
+  .rec-leave:hover{border-color:rgba(255,255,255,.42);color:#fff}
+  .rec-center{text-align:center;margin:auto 0;padding-bottom:5vh}
+  .rec-kicker{font-size:11px;letter-spacing:2.4px;color:#9fc4b4;font-weight:600;text-transform:uppercase;margin-bottom:12px}
+  .rec-timer{
+    font-size:clamp(46px,11vw,68px);font-weight:700;line-height:1;letter-spacing:2px;
+    font-variant-numeric:tabular-nums;color:#f3fbf7;text-shadow:0 2px 26px rgba(0,0,0,.6);
+  }
+  .rec-line{
+    font-size:13.5px;color:#b6cec2;line-height:1.85;margin:16px auto 0;max-width:370px;
+    text-shadow:0 1px 14px rgba(0,0,0,.55);
+  }
+  .rec-bottom{display:flex;justify-content:center;pointer-events:auto}
+  .rec-ghost{
+    background:rgba(8,20,16,.35);border:1px solid rgba(255,255,255,.2);color:#c9dcd2;
+    border-radius:99px;padding:9px 16px;font-size:12.5px;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  }
+  .rec-ghost:hover{color:#fff;border-color:rgba(255,255,255,.42)}
+  .rec-primary{background:#8fcdb0;color:#0b1c15;border-radius:99px;padding:11px 20px;font-size:13.5px;font-weight:700}
+  .rec-primary:hover{filter:brightness(1.04)}
+  .rec-done{
+    position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:28px;color:#eaf3ee;
+    background:rgba(6,17,14,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  }
+  .rec-done h2{font-size:clamp(30px,8vw,44px);letter-spacing:-1px;margin:0 0 12px;font-weight:750;color:#f3fbf7}
+  .rec-done p{font-size:13.5px;line-height:1.85;color:#b6cec2;max-width:380px;margin:0 0 24px}
+  .rec-done-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
   @media(max-width:520px){
     body{padding:14px 12px 36px}
     .card{padding:18px;border-radius:18px}
@@ -333,9 +383,17 @@
     <div id="records" class="records"></div>
   </section>
 
-  <section class="card">
-    <details>
-      <summary>没守住之后的恢复预案</summary>
+  <section class="card" id="recoveryCard">
+    <div class="card-head">
+      <h2>没守住之后</h2>
+      <span class="hint">先别自责</span>
+    </div>
+    <p class="recovery-lead">没守住不算全完了。先看一段 10 分钟的雨，等情绪落下来，再回到原计划。</p>
+    <div class="row" style="margin-top:14px">
+      <button id="recoveryBtn" class="secondary" type="button">开始 10 分钟恢复动画</button>
+    </div>
+    <details style="margin-top:14px">
+      <summary>恢复预案清单</summary>
       <ol>
         <li>不骂自己、不发毒誓、不说「全完了」。</li>
         <li>24 小时内回到原计划。</li>
@@ -461,6 +519,33 @@
   </div>
 </div>
 
+<div id="recovery" class="recovery" role="dialog" aria-modal="true" aria-label="恢复模式">
+  <canvas id="recoveryCanvas"></canvas>
+  <div class="rec-ui">
+    <div class="rec-top">
+      <div class="rec-brand">恢复模式 · 10 分钟</div>
+      <button id="recClose" class="rec-leave" type="button">先离开</button>
+    </div>
+    <div class="rec-center">
+      <div class="rec-kicker">没守住，不算全完了</div>
+      <div id="recTimer" class="rec-timer">10:00</div>
+      <p id="recLine" class="rec-line">雨会停，念头也会。先安静十分钟，再回到原计划。</p>
+    </div>
+    <div class="rec-bottom">
+      <button id="recRecord" class="rec-ghost" type="button">记一条刚才的情况</button>
+    </div>
+  </div>
+  <div id="recDone" class="rec-done hidden">
+    <div class="rec-kicker">十分钟到了</div>
+    <h2>回来就好。</h2>
+    <p>刚才那一次已经过去了。不骂自己，回到原计划，下次提前离开场景。</p>
+    <div class="rec-done-actions">
+      <button id="recDoneRecord" class="rec-primary" type="button">记一条记录</button>
+      <button id="recDoneClose" class="rec-ghost" type="button">回到首页</button>
+    </div>
+  </div>
+</div>
+
 <datalist id="dlScene"></datalist>
 <datalist id="dlTrigger"></datalist>
 <datalist id="dlPlan"></datalist>
@@ -476,6 +561,7 @@
   var K_SYNC  = "pauseSync";
   var K_THEME = "pauseTheme";
   var K_SESS  = "pauseSessions";
+  var K_RECOVERY = "pauseRecovery";
 
   function $(id){ return document.getElementById(id); }
   function readJSON(key, fallback){
@@ -844,7 +930,9 @@
     $("activeLeft").textContent = fmtTime(left);
     var pct = Math.min(100, Math.max(0, (1 - left / active.total) * 100));
     $("fBar").style.width = pct.toFixed(1) + "%";
-    document.title = left > 0 ? fmtTime(left) + " · 冷静中" : "暂停助手";
+    if(!$("recovery").classList.contains("on")){
+      document.title = left > 0 ? fmtTime(left) + " · 冷静中" : "暂停助手";
+    }
   }
   function tick(){
     if(!active) return;
@@ -1102,6 +1190,228 @@
   document.addEventListener("visibilitychange", function(){
     if(!document.hidden && active) acquireWake();
   });
+
+  /* ---------------- recovery animation (没守住) ---------------- */
+  var REC_TOTAL = 10 * 60 * 1000;
+  var recActive = false, recEndAt = 0, recRaf = null, recTick = null, recLast = 0;
+  var recCanvas = $("recoveryCanvas"), recCtx = recCanvas ? recCanvas.getContext("2d") : null;
+  var recW = 0, recH = 0, recDrops = [], recRipples = [], recSpawn = 0;
+  var recReduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  function resizeRec(){
+    if(!recCtx) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    recW = window.innerWidth; recH = window.innerHeight;
+    recCanvas.width = Math.max(1, Math.floor(recW * dpr));
+    recCanvas.height = Math.max(1, Math.floor(recH * dpr));
+    recCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var count = Math.round(Math.min(recReduce ? 50 : 140, Math.max(recReduce ? 24 : 60, recW / 6)));
+    recDrops = [];
+    for(var i = 0; i < count; i++){
+      recDrops.push({
+        x: Math.random() * recW * 1.2 - recW * 0.1,
+        y: Math.random() * recH,
+        len: 8 + Math.random() * 14,
+        sp: 360 + Math.random() * 420,
+        a: 0.12 + Math.random() * 0.28
+      });
+    }
+    recRipples = [];
+  }
+  function recSetText(sec){
+    var el = $("recTimer");
+    if(el) el.textContent = fmtTime(sec);
+    var p = 1 - Math.max(0, Math.min(1, sec / 600));
+    var line;
+    if(p < 0.34) line = "先什么都不做，只是坐着，让呼吸慢下来。";
+    else if(p < 0.7) line = "冲动像雨，会落下来，也会停。你不用现在做决定。";
+    else line = "快过去了。等这一段结束，回到原计划就好。";
+    var ln = $("recLine");
+    if(ln) ln.textContent = line;
+  }
+  function recTickFn(){
+    if(!recActive) return;
+    var left = recEndAt - Date.now();
+    if(left <= 0){ finishRecovery(); return; }
+    var sec = Math.ceil(left / 1000);
+    recSetText(sec);
+    document.title = fmtTime(sec) + " · 恢复中";
+  }
+  function startRecovery(){
+    recActive = true;
+    recEndAt = Date.now() + REC_TOTAL;
+    try{ localStorage.setItem(K_RECOVERY, JSON.stringify({ endAt: recEndAt, total: REC_TOTAL })); }catch(e){}
+    $("recDone").classList.add("hidden");
+    $("recovery").classList.add("on");
+    resizeRec();
+    recSetText(600);
+    document.title = "10:00 · 恢复中";
+    if(recTick) clearInterval(recTick);
+    recTick = setInterval(recTickFn, 250);
+    if(!recRaf){ recLast = 0; recRaf = requestAnimationFrame(recFrame); }
+  }
+  function stopRecoveryLoop(){
+    if(recRaf){ cancelAnimationFrame(recRaf); recRaf = null; }
+    if(recTick){ clearInterval(recTick); recTick = null; }
+  }
+  function closeRecovery(){
+    recActive = false;
+    stopRecoveryLoop();
+    try{ localStorage.removeItem(K_RECOVERY); }catch(e){}
+    $("recovery").classList.remove("on");
+    $("recDone").classList.add("hidden");
+    document.title = "暂停助手";
+  }
+  function finishRecovery(){
+    if(!recActive) return;
+    recActive = false;
+    if(recTick){ clearInterval(recTick); recTick = null; }
+    try{ localStorage.removeItem(K_RECOVERY); }catch(e){}
+    recSetText(0);
+    document.title = "暂停助手";
+    $("recDone").classList.remove("hidden");
+  }
+  function recToRecord(){
+    closeRecovery();
+    var card = $("recordsCard");
+    try{ card.scrollIntoView({ behavior: "smooth", block: "start" }); }catch(e){ try{ card.scrollIntoView(); }catch(_e){} }
+    setTimeout(function(){
+      try{
+        var r = card.getBoundingClientRect();
+        if(r.top < -20 || r.top > window.innerHeight * 0.5){ card.scrollIntoView({ block: "start" }); }
+      }catch(e){}
+      try{ sceneEl.focus({ preventScroll: true }); }catch(e){ try{ sceneEl.focus(); }catch(_e){} }
+    }, 360);
+  }
+  function recFrame(now){
+    if(!$("recovery").classList.contains("on")){ recRaf = null; return; }
+    if(!recLast) recLast = now;
+    var dt = Math.min(0.05, (now - recLast) / 1000);
+    recLast = now;
+    drawRec(dt, now);
+    recRaf = requestAnimationFrame(recFrame);
+  }
+  function drawRec(dt, now){
+    if(!recCtx || !recW) return;
+    var ctx = recCtx, W = recW, H = recH;
+    var remain = recActive ? Math.max(0, recEndAt - Date.now()) : 0;
+    var progress = recActive ? Math.max(0, Math.min(1, 1 - remain / REC_TOTAL)) : 1;
+    var horizon = H * 0.64;
+
+    var sky = ctx.createLinearGradient(0, 0, 0, horizon);
+    sky.addColorStop(0, "#060f13");
+    sky.addColorStop(1, "#12292b");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, horizon);
+
+    var dawn = Math.pow(progress, 2.2) * 0.58;
+    if(dawn > 0.01){
+      var g = ctx.createRadialGradient(W * 0.5, horizon, 0, W * 0.5, horizon, W * 0.85);
+      g.addColorStop(0, "rgba(255,196,140," + dawn.toFixed(3) + ")");
+      g.addColorStop(0.42, "rgba(228,148,110," + (dawn * 0.35).toFixed(3) + ")");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, horizon);
+    }
+
+    var water = ctx.createLinearGradient(0, horizon, 0, H);
+    water.addColorStop(0, "#102825");
+    water.addColorStop(1, "#06100e");
+    ctx.fillStyle = water;
+    ctx.fillRect(0, horizon, W, H - horizon);
+
+    for(var k = 0; k < 4; k++){
+      ctx.beginPath();
+      for(var x = 0; x <= W; x += 24){
+        var y = horizon + 16 + k * 20 + Math.sin(x * 0.012 + now * 0.0004 + k * 1.3) * 2.4;
+        if(x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = "rgba(165,215,200," + (0.05 + k * 0.022).toFixed(3) + ")";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(175,225,210,0.16)";
+    ctx.fillRect(0, horizon, W, 1);
+
+    recSpawn += dt * (2.4 + (1 - progress) * 5.2);
+    while(recSpawn >= 1){
+      recSpawn -= 1;
+      recRipples.push({
+        x: Math.random() * W,
+        y: horizon + 12 + Math.random() * Math.max(10, H - horizon - 20),
+        r: 1,
+        max: 28 + Math.random() * 46,
+        v: 13 + Math.random() * 20,
+        a: 0.22 + Math.random() * 0.3
+      });
+    }
+    if(recRipples.length > 70) recRipples.splice(0, recRipples.length - 70);
+    for(var i = recRipples.length - 1; i >= 0; i--){
+      var rp = recRipples[i];
+      rp.r += rp.v * dt;
+      rp.a -= dt * 0.16;
+      if(rp.a <= 0 || rp.r > rp.max){ recRipples.splice(i, 1); continue; }
+      var flat = 0.32;
+      ctx.beginPath();
+      ctx.ellipse(rp.x, rp.y, rp.r, rp.r * flat, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(190,235,220," + rp.a.toFixed(3) + ")";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      if(rp.r > 7){
+        ctx.beginPath();
+        ctx.ellipse(rp.x, rp.y, rp.r * 0.6, rp.r * 0.6 * flat, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(190,235,220," + (rp.a * 0.5).toFixed(3) + ")";
+        ctx.stroke();
+      }
+    }
+
+    var rain = 1 - progress * 0.72;
+    ctx.lineWidth = 1;
+    for(var j = 0; j < recDrops.length; j++){
+      var d = recDrops[j];
+      d.y += d.sp * dt * (recReduce ? 0.5 : 1);
+      d.x += d.sp * dt * 0.16;
+      if(d.y > H + 20){
+        d.y = -20 - Math.random() * 40;
+        d.x = Math.random() * W * 1.15 - W * 0.1;
+      }
+      if(d.x > W + 30) d.x = -20;
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - d.len * 0.16, d.y - d.len);
+      ctx.strokeStyle = "rgba(200,232,225," + (d.a * rain).toFixed(3) + ")";
+      ctx.stroke();
+    }
+  }
+
+  $("recoveryBtn").addEventListener("click", startRecovery);
+  $("recClose").addEventListener("click", closeRecovery);
+  $("recDoneClose").addEventListener("click", closeRecovery);
+  $("recRecord").addEventListener("click", recToRecord);
+  $("recDoneRecord").addEventListener("click", recToRecord);
+  window.addEventListener("resize", function(){
+    if($("recovery").classList.contains("on")) resizeRec();
+  });
+
+  (function restoreRecovery(){
+    var saved = readJSON(K_RECOVERY, null);
+    if(!saved || !saved.endAt) return;
+    if(saved.endAt > Date.now()){
+      recActive = true;
+      recEndAt = saved.endAt;
+      $("recDone").classList.add("hidden");
+      $("recovery").classList.add("on");
+      resizeRec();
+      var sec = Math.ceil((saved.endAt - Date.now()) / 1000);
+      recSetText(sec);
+      document.title = fmtTime(sec) + " · 恢复中";
+      if(recTick) clearInterval(recTick);
+      recTick = setInterval(recTickFn, 250);
+      if(!recRaf){ recLast = 0; recRaf = requestAnimationFrame(recFrame); }
+    } else {
+      try{ localStorage.removeItem(K_RECOVERY); }catch(e){}
+    }
+  })();
 
   /* ---------------- export / import ---------------- */
   function snapshot(){
